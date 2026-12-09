@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="108dp"
+    android:viewportWidth="120"
+    android:viewportHeight="108">
+
+    <!-- MALETA GRANDE -->
+
+    <!-- Asa extensible -->
+    <path
+        android:strokeColor="#286D80"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M76,30 V9 Q76,5 80,5 H97 Q101,5 101,9 V30" />
+
+    <!-- Cuerpo de la maleta -->
+    <path
+        android:fillColor="#286D80"
+        android:pathData="M72,28 H105 Q113,28 113,36
+            V92 Q113,100 105,100 H72
+            Q64,100 64,92 V36 Q64,28 72,28 Z" />
+
+    <!-- Superficie frontal -->
+    <path
+        android:fillColor="#397E90"
+        android:pathData="M75,33 H100 Q105,33 105,38
+            V89 Q105,94 100,94 H75
+            Q70,94 70,89 V38 Q70,33 75,33 Z" />
+
+    <!-- Relieve de la maleta -->
+    <path
+        android:strokeColor="#528FA0"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M78,40 V87 M87,40 V87 M96,40 V87" />
+
+    <!-- Ruedas -->
+    <path
+        android:fillColor="@color/aegis_azul_marino"
+        android:pathData="M70,98 H79 V105 H70 Z
+            M99,98 H108 V105 H99 Z" />
+
+    <!-- MALETA PEQUENA -->
+
+    <!-- Asa extensible -->
+    <path
+        android:strokeColor="#286D80"
+        android:strokeWidth="3.5"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000"
+        android:pathData="M20,57 V44 Q20,40 24,40
+            H38 Q42,40 42,44 V57" />
+
+    <!-- Cuerpo de la maleta -->
+    <path
+        android:fillColor="#397E90"
+        android:pathData="M15,55 H47 Q54,55 54,62
+            V94 Q54,101 47,101 H15
+            Q8,101 8,94 V62 Q8,55 15,55 Z" />
+
+    <!-- Superficie frontal -->
+    <path
+        android:fillColor="#518FA0"
+        android:pathData="M17,60 H44 Q48,60 48,64
+            V92 Q48,96 44,96 H17
+            Q13,96 13,92 V64 Q13,60 17,60 Z" />
+
+    <!-- Relieve de la maleta -->
+    <path
+        android:strokeColor="#78AAB6"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M22,66 V90 M31,66 V90 M40,66 V90" />
+
+    <!-- Ruedas -->
+    <path
+        android:fillColor="@color/aegis_azul_marino"
+        android:pathData="M13,99 H21 V105 H13 Z
+            M41,99 H49 V105 H41 Z" />
+
+</vector>

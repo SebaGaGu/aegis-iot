@@ -1,9 +1,37 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.AEGIS" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <style name="Base.Theme.AEGIS" parent="Theme.Material3.Light.NoActionBar">
+
+        <!-- Colores principales -->
+        <item name="colorPrimary">@color/aegis_azul_tecnologico</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <!-- Colores secundarios -->
+        <item name="colorSecondary">@color/aegis_verde</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <!-- Fondo de la aplicacion -->
+        <item name="android:windowBackground">@color/aegis_fondo</item>
+        <item name="android:colorBackground">@color/aegis_fondo</item>
+
+        <!-- Superficies y tarjetas -->
+        <item name="colorSurface">@color/aegis_superficie</item>
+        <item name="colorOnSurface">@color/aegis_texto_principal</item>
+        <item name="colorOnSurfaceVariant">@color/aegis_texto_secundario</item>
+
+        <!-- Errores y alertas -->
+        <item name="colorError">@color/aegis_rojo_alerta</item>
+        <item name="colorOnError">@color/white</item>
+
+        <!-- Bordes -->
+        <item name="colorOutline">@color/aegis_borde</item>
+
+        <!-- Texto general -->
+        <item name="android:textColorPrimary">@color/aegis_texto_principal</item>
+        <item name="android:textColorSecondary">@color/aegis_texto_secundario</item>
+
     </style>
 
     <style name="Theme.AEGIS" parent="Base.Theme.AEGIS" />
+
 </resources>

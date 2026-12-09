@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="140dp"
+    android:viewportWidth="160"
+    android:viewportHeight="140">
+
+    <!-- Sombra inferior -->
+    <path
+        android:fillColor="#B5D9DB"
+        android:pathData="M7,122 A73,12 0,1 0,153 122
+            A73,12 0,1 0,7 122 Z" />
+
+    <!-- Asa de la maleta -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/aegis_azul_tecnologico"
+        android:strokeWidth="4"
+        android:pathData="M48,39 V19 Q48,12 55,12
+            H76 Q83,12 83,19 V39" />
+
+    <!-- Cuerpo de la maleta -->
+    <path
+        android:fillColor="#E5F2F7"
+        android:strokeColor="@color/aegis_azul_tecnologico"
+        android:strokeWidth="4"
+        android:pathData="M31,39 H101 Q113,39 113,51
+            V107 Q113,119 101,119 H31
+            Q19,119 19,107 V51 Q19,39 31,39 Z" />
+
+    <!-- Lineas de la maleta -->
+    <path
+        android:strokeColor="@color/aegis_azul_tecnologico"
+        android:strokeWidth="3"
+        android:pathData="M44,40 V119 M87,40 V119" />
+
+    <!-- Escudo -->
+    <path
+        android:fillColor="@color/white"
+        android:strokeColor="@color/aegis_verde"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M112,73 L138,84 V101
+            Q138,122 112,132
+            Q86,122 86,101 V84 Z" />
+
+    <!-- Marca de confirmacion -->
+    <path
+        android:strokeColor="@color/aegis_verde"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M101,101 L109,110 L125,94" />
+
+    <!-- Detalles decorativos -->
+    <path
+        android:strokeColor="@color/aegis_azul_tecnologico"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M120,43 L131,32
+            M128,55 L143,51" />
+
+</vector>

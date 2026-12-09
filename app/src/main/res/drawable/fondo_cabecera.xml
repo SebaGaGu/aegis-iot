@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="180dp"
+    android:viewportWidth="360"
+    android:viewportHeight="180">
+
+    <!-- Fondo del cielo -->
+    <path
+        android:fillColor="#E5F2F7"
+        android:pathData="M0,0 H360 V180 H0 Z" />
+
+    <!-- Nubes suaves -->
+    <path
+        android:fillColor="#EDF7FA"
+        android:pathData="M0,56 Q55,43 112,57 T240,53 T360,60 V75 Q280,62 210,76 T60,73 L0,77 Z" />
+
+    <!-- Ondas del fondo -->
+    <path
+        android:fillColor="#B5D9DB"
+        android:pathData="M0,110 C80,79 120,125 195,131 S279,102 360,122 V180 H0 Z" />
+
+    <path
+        android:fillColor="#91BFB8"
+        android:pathData="M0,103 C67,93 99,112 156,136 L0,149 Z" />
+
+    <!-- Siluetas decorativas del aeropuerto -->
+    <path
+        android:fillColor="#B3D4E1"
+        android:pathData="M175,145 L258,116 L307,131 L360,119 V180 H175 Z" />
+
+    <!-- Avion comercial inclinado -->
+    <group
+        android:pivotX="12"
+        android:pivotY="12"
+        android:rotation="65"
+        android:scaleX="2.6"
+        android:scaleY="2.6"
+        android:translateX="278"
+        android:translateY="36">
+
+        <path
+            android:fillColor="#8CB7C9"
+            android:pathData="M12,1
+                C13.1,1 14,2.1 14,3.8
+                L14,8.5
+                L22,14
+                L22,16
+                L14,12.8
+                L14,18.3
+                L17,20.5
+                L17,22
+                L12,20.5
+                L7,22
+                L7,20.5
+                L10,18.3
+                L10,12.8
+                L2,16
+                L2,14
+                L10,8.5
+                L10,3.8
+                C10,2.1 10.9,1 12,1 Z" />
+
+    </group>
+
+    <!-- Base de la torre de control -->
+    <path
+        android:fillColor="#8CB7C9"
+        android:pathData="M311,105 H327 L330,159 H308 Z" />
+
+    <!-- Cabina de la torre -->
+    <path
+        android:fillColor="#8CB7C9"
+        android:pathData="M301,84 H337 L329,104 H309 Z" />
+
+    <!-- Tejado de la torre -->
+    <path
+        android:fillColor="#8CB7C9"
+        android:pathData="M299,80 H339 V85 H299 Z" />
+
+    <!-- Parte superior -->
+    <path
+        android:fillColor="#8CB7C9"
+        android:pathData="M309,73 H329 V80 H309 Z" />
+
+    <!-- Antena -->
+    <path
+        android:fillColor="#8CB7C9"
+        android:pathData="M318,63 H320 V73 H318 Z" />
+
+    <!-- Ventanas de la torre -->
+    <path
+        android:fillColor="#D9EDF4"
+        android:pathData="M306,88 H312 L314,97 H309 Z" />
+
+    <path
+        android:fillColor="#D9EDF4"
+        android:pathData="M315,88 H323 V97 H315 Z" />
+
+    <path
+        android:fillColor="#D9EDF4"
+        android:pathData="M326,88 H332 L329,97 H324 Z" />
+
+    <!-- Transicion hacia el formulario -->
+    <path
+        android:fillColor="@color/aegis_fondo"
+        android:pathData="M0,137 C95,113 182,124 250,145 S325,153 360,164 V180 H0 Z" />
+
+</vector>

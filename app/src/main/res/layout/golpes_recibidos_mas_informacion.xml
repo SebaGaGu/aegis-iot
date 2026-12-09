@@ -1,80 +1,158 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="320dp"
     android:layout_height="wrap_content"
     android:padding="16dp"
-    android:background="#FFFFFF">
+    android:background="@drawable/borde_tarjeta">
 
-    <ImageView
-        android:id="@+id/imageView3"
-        android:layout_width="50dp"
-        android:layout_height="65dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
+    <!-- TITULO DE LA VENTANA -->
+
+    <TextView
+        android:id="@+id/tvTituloDetalleGolpe"
+        style="@style/AegisSubtitulo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:text="Detalle de golpe"
+        android:textSize="22sp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/maleta_verde" />
+        app:layout_constraintEnd_toStartOf="@id/boton_cerrar_btnINF"
+        app:layout_constraintTop_toTopOf="@id/boton_cerrar_btnINF"
+        app:layout_constraintBottom_toBottomOf="@id/boton_cerrar_btnINF" />
+
+    <!-- BOTON DE CERRAR -->
 
     <ImageView
         android:id="@+id/boton_cerrar_btnINF"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:padding="12dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
         android:clickable="true"
         android:focusable="true"
+        android:contentDescription="Cerrar detalle"
+        app:srcCompat="@drawable/boton_cancelar"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/boton_cancelar" />
+        app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Texto Fecha -->
-    <TextView
-        android:id="@+id/fecha"
-        android:layout_width="wrap_content"
+    <!-- TARJETA DE INFORMACION DEL GOLPE -->
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardDetalleGolpe"
+        style="@style/AegisTarjeta"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
-        android:text="Fecha: 20/10/2026"
-        android:textColor="#333333"
-        android:textSize="14sp"
+        app:cardBackgroundColor="@color/aegis_fondo"
+        app:cardCornerRadius="12dp"
+        app:strokeColor="@color/aegis_borde"
+        app:contentPadding="12dp"
+        app:layout_constraintTop_toBottomOf="@id/boton_cerrar_btnINF"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/imageView3" />
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <!-- Texto Hora -->
-    <TextView
-        android:id="@+id/hora"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="Hora: 12:00"
-        android:textColor="#333333"
-        android:textSize="14sp"
-        app:layout_constraintStart_toStartOf="@+id/fecha"
-        app:layout_constraintTop_toBottomOf="@+id/fecha" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-    <!-- Texto Ubicación -->
+            <!-- ICONO DE LA MALETA -->
+
+            <ImageView
+                android:id="@+id/imageView3"
+                android:layout_width="44dp"
+                android:layout_height="60dp"
+                android:layout_marginEnd="12dp"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/maleta_verde"
+                app:tint="@color/aegis_verde" />
+
+            <!-- DATOS DE LA DETECCION -->
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <!-- FECHA DEL GOLPE -->
+
+                <TextView
+                    android:id="@+id/fecha"
+                    style="@style/AegisTexto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:drawableStart="@drawable/ic_calendario"
+                    android:drawablePadding="8dp"
+                    android:textSize="14sp"
+                    android:text="Fecha: —"
+                    tools:text="Fecha: 09/12/2026" />
+
+                <!-- HORA DEL GOLPE -->
+
+                <TextView
+                    android:id="@+id/hora"
+                    style="@style/AegisTextoSecundario"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:drawableStart="@drawable/ic_reloj"
+                    android:drawablePadding="8dp"
+                    android:textSize="14sp"
+                    android:text="Hora: —"
+                    tools:text="Hora: 10:30" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- TITULO DE UBICACION -->
+
     <TextView
         android:id="@+id/textViewUbicacionTitulo"
-        android:layout_width="wrap_content"
+        style="@style/AegisEncabezado"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:text="Ubicacion:"
-        android:textColor="#333333"
-        android:textSize="14sp"
-        app:layout_constraintStart_toStartOf="@+id/hora"
-        app:layout_constraintTop_toBottomOf="@+id/hora" />
+        android:layout_marginTop="24dp"
+        android:text="Ubicación"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cardDetalleGolpe" />
 
-    <!-- Fragmento del Mapa de Google -->
-    <androidx.fragment.app.FragmentContainerView
-        android:id="@+id/mapFragment"
-        android:name="com.google.android.gms.maps.SupportMapFragment"
+    <!-- TARJETA DEL MAPA -->
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/AegisTarjeta"
         android:layout_width="0dp"
         android:layout_height="220dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="12dp"
+        app:cardCornerRadius="12dp"
+        app:cardBackgroundColor="@color/aegis_fondo"
+        app:strokeColor="@color/aegis_borde"
+        app:contentPadding="0dp"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@+id/textViewUbicacionTitulo"
-        app:layout_constraintTop_toBottomOf="@+id/textViewUbicacionTitulo" />
+        app:layout_constraintTop_toBottomOf="@id/textViewUbicacionTitulo"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <!-- FRAGMENTO ORIGINAL DE GOOGLE MAPS -->
+
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/mapFragment"
+            android:name="com.google.android.gms.maps.SupportMapFragment"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </com.google.android.material.card.MaterialCardView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
