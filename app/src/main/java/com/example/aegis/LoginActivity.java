@@ -43,10 +43,9 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
-        // Muestro la pantalla de inicio de AEGIS
-        SplashScreen.installSplashScreen(this);
 
         // Busco los elementos de mi XML
         etCorreo = findViewById(R.id.etCorreo);

@@ -14,6 +14,9 @@
         <item name="android:windowBackground">@color/aegis_fondo</item>
         <item name="android:colorBackground">@color/aegis_fondo</item>
 
+        <!-- Iconos oscuros de las barras del sistema -->
+        <item name="android:windowLightStatusBar">true</item>
+
         <!-- Superficies y tarjetas -->
         <item name="colorSurface">@color/aegis_superficie</item>
         <item name="colorOnSurface">@color/aegis_texto_principal</item>
