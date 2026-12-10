@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/aegis_fondo">
+
+    <!-- CABECERA DE LA PANTALLA -->
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/cabeceraAcercaDe"
+        android:layout_width="0dp"
+        android:layout_height="64dp"
+        android:background="#E5F2F7"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <!-- Boton para volver -->
+
+        <ImageView
+            android:id="@+id/btnVolverAcercaDe"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_volver"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Volver"
+            android:clickable="true"
+            android:focusable="true"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+        <!-- Titulo de la cabecera -->
+
+        <TextView
+            style="@style/AegisSubtitulo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="24dp"
+            android:layout_marginStart="8dp"
+            android:text="Acerca de AEGIS"
+            android:textSize="22sp"
+            app:layout_constraintStart_toEndOf="@id/btnVolverAcercaDe"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- CONTENIDO DE LA PANTALLA -->
+
+    <ScrollView
+        android:id="@+id/contenidoAcercaDe"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        app:layout_constraintTop_toBottomOf="@id/cabeceraAcercaDe"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="24dp">
+
+            <!-- LOGOTIPO OFICIAL DE AEGIS -->
+
+            <ImageView
+                android:id="@+id/ivLogoAcercaDe"
+                android:layout_width="140dp"
+                android:layout_height="160dp"
+                android:layout_gravity="center_horizontal"
+                android:src="@drawable/logo_aegis"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no" />
+
+            <!-- NOMBRE DEL PROYECTO -->
+
+            <TextView
+                style="@style/AegisTitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="AEGIS"
+                android:textSize="36sp" />
+
+            <!-- SUBTITULO -->
+
+            <TextView
+                style="@style/AegisSubtitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="Maleta inteligente" />
+
+            <!-- DESCRIPCION DEL PROYECTO -->
+
+            <TextView
+                style="@style/AegisTexto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:lineSpacingExtra="4dp"
+                android:text="AEGIS es una aplicación que te ayuda a viajar con más tranquilidad, permitiéndote controlar el estado de tu maleta y recibir avisos de aperturas o golpes." />
+
+            <!-- TARJETA DE VERSION DE LA APLICACION -->
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardVersion"
+                style="@style/AegisTarjeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <!-- Icono de informacion -->
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_marginEnd="16dp"
+                        android:src="@drawable/ic_informacion"
+                        app:tint="@color/aegis_texto_principal"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/AegisTexto"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="Versión de la aplicación" />
+
+                        <TextView
+                            android:id="@+id/tvVersionAplicacion"
+                            style="@style/AegisSubtitulo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            tools:text="v1.0" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

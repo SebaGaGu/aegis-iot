@@ -29,6 +29,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
+import androidx.core.splashscreen.SplashScreen;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -44,6 +45,8 @@ public class LoginActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        // Muestro la pantalla de inicio de AEGIS
+        SplashScreen.installSplashScreen(this);
 
         // Busco los elementos de mi XML
         etCorreo = findViewById(R.id.etCorreo);

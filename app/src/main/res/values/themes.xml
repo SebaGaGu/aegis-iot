@@ -34,4 +34,24 @@
 
     <style name="Theme.AEGIS" parent="Base.Theme.AEGIS" />
 
+    <!-- Tema de la pantalla de inicio -->
+    <style name="Theme.AEGIS.Splash" parent="Theme.SplashScreen">
+
+        <!-- Fondo corporativo -->
+        <item name="windowSplashScreenBackground">
+            @color/aegis_fondo
+        </item>
+
+        <!-- Logotipo oficial de AEGIS -->
+        <item name="windowSplashScreenAnimatedIcon">
+            @drawable/logo_aegis
+        </item>
+
+        <!-- Tema que se aplica despues de la Splash Screen -->
+        <item name="postSplashScreenTheme">
+            @style/Theme.AEGIS
+        </item>
+
+    </style>
+
 </resources>

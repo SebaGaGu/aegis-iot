@@ -51,4 +51,7 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("com.google.android.material:material:1.14.0")
+
+    // Libreria para la pantalla de inicio de AEGIS
+    implementation("androidx.core:core-splashscreen:1.2.0")
 }

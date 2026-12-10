@@ -22,6 +22,7 @@ public class CuentaActivity extends AppCompatActivity {
     private Button btnConectarMaleta;
     private Button btnCerrarSesion;
     private Button btnGolpes;
+    private Button btnAcercaDe;
 
     // Firebase Authentication
     private FirebaseAuth auth;
@@ -39,6 +40,7 @@ public class CuentaActivity extends AppCompatActivity {
         btnConectarMaleta = findViewById(R.id.btnConectarMaleta);
         btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
         btnGolpes = findViewById(R.id.golpes);
+        btnAcercaDe = findViewById(R.id.btnAcercaDe);
 
         // Inicializo Firebase
         auth = FirebaseAuth.getInstance();
@@ -54,6 +56,14 @@ public class CuentaActivity extends AppCompatActivity {
 
         // Cuando pulso Historial Detecciones
         btnGolpes.setOnClickListener(v -> onClickDeteccionHistorial());
+        // Cuando pulso Acerca de AEGIS
+        btnAcercaDe.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    CuentaActivity.this,
+                    AcercaDeActivity.class
+            );
+            startActivity(intent);
+        });
     }
 
 

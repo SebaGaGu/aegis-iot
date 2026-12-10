@@ -210,6 +210,21 @@
                 android:layout_marginTop="12dp"
                 android:text="Historial de detecciones" />
 
+            <!-- BOTON ACERCA DE AEGIS -->
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAcercaDe"
+                style="@style/AegisBotonContorno"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Acerca de AEGIS"
+                app:icon="@drawable/ic_informacion"
+                app:iconSize="22dp"
+                app:iconTint="@color/aegis_azul_tecnologico"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp" />
+
             <!-- BOTON PARA CERRAR SESION -->
 
             <com.google.android.material.button.MaterialButton
@@ -217,7 +232,7 @@
                 style="@style/AegisBotonContorno"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="12dp"
                 android:layout_marginBottom="16dp"
                 android:text="Cerrar sesión" />
 
