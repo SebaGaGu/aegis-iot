@@ -61,7 +61,10 @@
             android:label="Detalles del Golpe"
             android:theme="@style/Theme.AppCompat.Light.Dialog"
             tools:ignore="Instantiatable" />
-
+        <activity
+            android:name=".MiMaletaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
