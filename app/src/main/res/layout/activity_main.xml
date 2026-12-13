@@ -1,19 +1,189 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:background="#F2F6F7"
+    android:fillViewport="true">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:orientation="vertical"
+        android:padding="24dp">
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <!-- Nombre de nuestra aplicacion -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="AEGIS"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:textColor="#17324D"
+            android:gravity="center"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Titulo de la pantalla principal -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Inicio"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:textColor="#17324D"
+            android:layout_marginBottom="8dp" />
+
+        <!-- Mensaje de bienvenida -->
+        <TextView
+            android:id="@+id/tvSaludo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Bienvenido a AEGIS"
+            android:textSize="17sp"
+            android:textColor="#526777"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Tarjeta con el resumen de la maleta -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#FFFFFF"
+            android:elevation="3dp"
+            android:padding="20dp">
+
+            <!-- Titulo de la tarjeta -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Estado de mi maleta"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                android:textColor="#17324D"
+                android:layout_marginBottom="16dp" />
+
+            <!-- Nombre de la maleta -->
+            <TextView
+                android:id="@+id/tvNombreMaletaInicio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Maleta pendiente de consulta"
+                android:textSize="17sp"
+                android:textColor="#236B97"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Etiqueta de conexion -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Estado de conexión"
+                android:textSize="14sp"
+                android:textColor="#526777" />
+
+            <!-- Estado obtenido de Firebase -->
+            <TextView
+                android:id="@+id/tvEstadoMaletaInicio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pendiente de consulta"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#526777"
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="20dp" />
+
+            <!-- Etiqueta de vigilancia -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Sistema de vigilancia"
+                android:textSize="14sp"
+                android:textColor="#526777" />
+
+            <!-- Estado de vigilancia de Firebase -->
+            <TextView
+                android:id="@+id/tvVigilanciaInicio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pendiente de consulta"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#526777"
+                android:layout_marginTop="6dp" />
+
+        </LinearLayout>
+
+        <!-- Boton para actualizar los datos -->
+        <Button
+            android:id="@+id/btnActualizarInicio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Actualizar estado"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#236B97"
+            android:minHeight="52dp"
+            android:layout_marginTop="20dp" />
+
+        <!-- Zona de mensajes de informacion y error -->
+        <TextView
+            android:id="@+id/tvMensajeInicio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Los datos de la maleta se consultarán desde Firebase."
+            android:textSize="14sp"
+            android:textColor="#526777"
+            android:gravity="center"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="24dp" />
+
+        <!-- Seccion de accesos rapidos -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Accesos rápidos"
+            android:textSize="21sp"
+            android:textStyle="bold"
+            android:textColor="#17324D"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Acceso a la pantalla Mi maleta -->
+        <Button
+            android:id="@+id/btnMiMaleta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mi maleta"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#236B97"
+            android:minHeight="52dp"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Acceso al historial de golpes -->
+        <Button
+            android:id="@+id/btnHistorial"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Historial de golpes"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#17324D"
+            android:minHeight="52dp"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Acceso a la cuenta del usuario -->
+        <Button
+            android:id="@+id/btnMiCuenta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mi cuenta"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#35765C"
+            android:minHeight="52dp"
+            android:layout_marginBottom="20dp" />
+
+    </LinearLayout>
+
+</ScrollView>
