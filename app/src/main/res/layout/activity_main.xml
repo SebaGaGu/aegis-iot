@@ -1,19 +1,378 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:background="#F2F6F7"
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <!-- ===================================== -->
+    <!-- CONTENIDO PRINCIPAL DE INICIO -->
+    <!-- ===================================== -->
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <!-- ================================= -->
+            <!-- CABECERA DE AEGIS -->
+            <!-- ================================= -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <!-- Logo original de AEGIS -->
+                <ImageView
+                    android:layout_width="36dp"
+                    android:layout_height="44dp"
+                    android:src="@drawable/logo_aegis"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Logo AEGIS" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="AEGIS"
+                    android:textColor="#17324D"
+                    android:textSize="23sp"
+                    android:textStyle="bold" />
+
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <!-- Boton para actualizar Firestore -->
+                <Button
+                    android:id="@+id/btnActualizarInicio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="44dp"
+                    android:backgroundTint="#E4EDF3"
+                    android:text="Actualizar"
+                    android:textAllCaps="false"
+                    android:textColor="#236B97"
+                    android:textSize="12sp" />
+
+                <!-- ================================= -->
+                <!-- MENU DE TRES PUNTITOS DE AEGIS -->
+                <!-- ================================= -->
+
+                <!-- Abre un menu con la opcion Acerca de -->
+                <ImageView
+                    android:id="@+id/btnMasOpciones"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="8dp"
+                    android:padding="12dp"
+                    android:src="@drawable/ic_mas_opciones"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Más opciones"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+            </LinearLayout>
+
+            <!-- ================================= -->
+            <!-- TITULO Y BIENVENIDA -->
+            <!-- ================================= -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Inicio"
+                android:textColor="#17324D"
+                android:textSize="27sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSaludo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="22dp"
+                android:text="Bienvenido a AEGIS"
+                android:textColor="#526777"
+                android:textSize="14sp" />
+
+            <!-- ================================= -->
+            <!-- TARJETA DEL ESTADO DE LA MALETA -->
+            <!-- ================================= -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_tarjeta_inicio"
+                android:elevation="3dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
+
+                <!-- Icono original de la maleta -->
+                <ImageView
+                    android:layout_width="58dp"
+                    android:layout_height="77dp"
+                    android:src="@drawable/maleta_verde"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Maleta AEGIS" />
+
+                <!-- Informacion obtenida de Firestore -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="14dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Estado de mi maleta"
+                        android:textColor="#17324D"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvNombreMaletaInicio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Consultando maleta..."
+                        android:textColor="#526777"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvEstadoMaletaInicio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="7dp"
+                        android:text="Pendiente de consulta"
+                        android:textColor="#526777"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvVigilanciaInicio"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="Estado de vigilancia"
+                        android:textColor="#526777"
+                        android:textSize="12sp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- ================================= -->
+            <!-- BOTON VINCULAR MALETA -->
+            <!-- ================================= -->
+
+            <Button
+                android:id="@+id/btnVincularMaleta"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="14dp"
+                android:backgroundTint="#236B97"
+                android:drawableStart="@drawable/ic_vincular"
+                android:drawablePadding="8dp"
+                android:text="Vincular maleta"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <!-- Mensajes de Firebase -->
+            <TextView
+                android:id="@+id/tvMensajeInicio"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Consultando datos de Firestore..."
+                android:textColor="#526777"
+                android:textSize="11sp" />
+
+            <!-- ================================= -->
+            <!-- ACCESOS RAPIDOS -->
+            <!-- ================================= -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="25dp"
+                android:layout_marginBottom="12dp"
+                android:text="Accesos rápidos"
+                android:textColor="#17324D"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:weightSum="2">
+
+                <!-- ACCESO RAPIDO MI MALETA -->
+                <LinearLayout
+                    android:id="@+id/btnMiMaleta"
+                    android:layout_width="0dp"
+                    android:layout_height="122dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_tarjeta_inicio"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:elevation="2dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Abrir Mi maleta"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="44dp"
+                        android:layout_height="58dp"
+                        android:src="@drawable/maleta_verde"
+                        android:scaleType="fitCenter"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Mi maleta"
+                        android:textColor="#17324D"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                </LinearLayout>
+
+                <!-- ACCESO RAPIDO HISTORIAL -->
+                <!-- Golpes y aperturas van juntos -->
+                <LinearLayout
+                    android:id="@+id/btnHistorial"
+                    android:layout_width="0dp"
+                    android:layout_height="122dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:background="@drawable/bg_tarjeta_inicio"
+                    android:foreground="?attr/selectableItemBackground"
+                    android:elevation="2dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:contentDescription="Abrir Historial"
+                    android:padding="10dp">
+
+                    <ImageView
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:src="@drawable/ic_reloj"
+                        android:tint="#236B97"
+                        android:scaleType="fitCenter"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Historial"
+                        android:textColor="#17324D"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="Golpes y aperturas"
+                        android:textColor="#526777"
+                        android:textSize="11sp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <!-- ================================= -->
+            <!-- EVENTOS RECIENTES -->
+            <!-- ================================= -->
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="12dp"
+                android:text="Eventos recientes"
+                android:textColor="#17324D"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_tarjeta_inicio"
+                android:gravity="center"
+                android:minHeight="125dp"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <ImageView
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:src="@drawable/ic_calendario"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Eventos recientes" />
+
+                <TextView
+                    android:id="@+id/tvEventosRecientes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center"
+                    android:text="Eventos pendientes de consultar"
+                    android:textColor="#526777"
+                    android:textSize="13sp" />
+
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="20dp" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <!-- ===================================== -->
+    <!-- COMPONENTE COMUN DE NAVEGACION -->
+    <!-- ===================================== -->
+
+    <!--
+        En lugar de repetir los cuatro botones,
+        incluyo la barra de navegacion comun.
+
+        El diseño esta en barra_navegacion.xml
+        y la logica en NavegacionAEGIS.java.
+    -->
+
+    <include
+        android:id="@+id/barraNavegacion"
+        layout="@layout/barra_navegacion"
+        android:layout_width="match_parent"
+        android:layout_height="72dp" />
+
+</LinearLayout>

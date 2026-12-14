@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- Colores originales de Android -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- ================================= -->
+    <!-- COLORES OFICIALES DE AEGIS -->
+    <!-- ================================= -->
+
+    <!-- Fondo principal de las pantallas -->
+    <color name="aegis_fondo">#F2F6F7</color>
+
+    <!-- Color principal de los textos -->
+    <color name="aegis_texto_principal">#17324D</color>
+
 </resources>

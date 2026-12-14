@@ -356,7 +356,7 @@ public class LoginActivity extends AppCompatActivity {
         // Abro la pantalla de mi cuenta
         Intent intent = new Intent(
                 LoginActivity.this,
-                CuentaActivity.class
+                MainActivity.class
         );
 
         startActivity(intent);
