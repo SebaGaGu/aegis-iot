@@ -63,6 +63,14 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".EditarPerfilActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".CambiarContrasenaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".deteccion_golpes.Deteccion_golpes"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"

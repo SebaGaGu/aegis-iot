@@ -8,7 +8,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.example.aegis.deteccion_golpes.Deteccion_golpes;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -17,11 +17,10 @@ public class CuentaActivity extends AppCompatActivity {
     // Elementos de mi pantalla
     private TextView tvNombreUsuario;
     private TextView tvCorreoUsuario;
-    private TextView tvEstadoConexion;
 
-    private Button btnConectarMaleta;
+    private Button btnEditarPerfil;
+    private Button btnCambiarContrasena;
     private Button btnCerrarSesion;
-    private Button btnGolpes;
     private Button btnAcercaDe;
 
     // Firebase Authentication
@@ -36,39 +35,45 @@ public class CuentaActivity extends AppCompatActivity {
         // BARRA GLOBAL DE NAVEGACION DE AEGIS
         // ========================================
 
-        // Utilizo la misma barra inferior que
-        // tenemos en Inicio y Mi maleta.
-        // Marco Mi cuenta como pantalla seleccionada.
         NavegacionAEGIS.configurar(
                 this,
                 findViewById(R.id.barraNavegacion),
                 NavegacionAEGIS.MI_CUENTA
         );
 
-        // Busco los elementos que he creado en el XML
+        // Busco los elementos del XML
         tvNombreUsuario = findViewById(R.id.tvNombreUsuario);
         tvCorreoUsuario = findViewById(R.id.tvCorreoUsuario);
-        tvEstadoConexion = findViewById(R.id.tvEstadoConexion);
 
-        btnConectarMaleta = findViewById(R.id.btnConectarMaleta);
+        btnEditarPerfil = findViewById(R.id.btnEditarPerfil);
+        btnCambiarContrasena = findViewById(R.id.btnCambiarContrasena);
         btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
-        btnGolpes = findViewById(R.id.golpes);
         btnAcercaDe = findViewById(R.id.btnAcercaDe);
 
         // Inicializo Firebase
         auth = FirebaseAuth.getInstance();
 
-        // Muestro los datos del usuario que ha iniciado sesion
-        mostrarDatosUsuario();
+        // Cuando pulso Editar perfil
+        btnEditarPerfil.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    CuentaActivity.this,
+                    EditarPerfilActivity.class
+            );
+            startActivity(intent);
+        });
 
-        // Cuando pulso conectar maleta
-        btnConectarMaleta.setOnClickListener(v -> conectarMaleta());
+        // Cuando pulso Cambiar contraseña
+        btnCambiarContrasena.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    CuentaActivity.this,
+                    CambiarContrasenaActivity.class
+            );
+            startActivity(intent);
+        });
 
-        // Cuando pulso cerrar sesion
-        btnCerrarSesion.setOnClickListener(v -> cerrarSesion());
+        // Cuando pulso Cerrar sesion
+        btnCerrarSesion.setOnClickListener(v -> confirmarCerrarSesion());
 
-        // Cuando pulso Historial Detecciones
-        btnGolpes.setOnClickListener(v -> onClickDeteccionHistorial());
         // Cuando pulso Acerca de AEGIS
         btnAcercaDe.setOnClickListener(v -> {
             Intent intent = new Intent(
@@ -79,14 +84,22 @@ public class CuentaActivity extends AppCompatActivity {
         });
     }
 
+    // ========================================
+    // ACTUALIZAR LOS DATOS AL VOLVER A MI CUENTA
+    // ========================================
 
-    // =========================================
+    @Override
+    protected void onResume() {
+        super.onResume();
+        mostrarDatosUsuario();
+    }
+
+    // ========================================
     // MOSTRAR LOS DATOS DEL USUARIO
-    // =========================================
+    // ========================================
 
     private void mostrarDatosUsuario() {
 
-        // Obtengo el usuario que esta identificado en Firebase
         FirebaseUser usuario = auth.getCurrentUser();
 
         // Si no hay ningun usuario, vuelvo al login
@@ -99,20 +112,19 @@ public class CuentaActivity extends AppCompatActivity {
             ).show();
 
             volverAlLogin();
-
             return;
         }
 
-        // Obtengo el nombre y el correo del usuario
+        // Obtengo el nombre y el correo
         String nombre = usuario.getDisplayName();
         String correo = usuario.getEmail();
 
-        // Si el usuario no tiene nombre, muestro uno por defecto
+        // Si no tiene nombre, muestro uno por defecto
         if (nombre == null || nombre.trim().isEmpty()) {
             nombre = "Usuario de AEGIS";
         }
 
-        // Si el usuario no tiene correo, muestro un mensaje
+        // Si no tiene correo, muestro un mensaje
         if (correo == null || correo.trim().isEmpty()) {
             correo = "Correo no disponible";
         }
@@ -120,35 +132,27 @@ public class CuentaActivity extends AppCompatActivity {
         // Muestro los datos en mi pantalla
         tvNombreUsuario.setText(nombre);
         tvCorreoUsuario.setText(correo);
-
-        // De momento la maleta no esta conectada
-        tvEstadoConexion.setText("Sin conectar");
     }
 
+    // ========================================
+    // CONFIRMAR CIERRE DE SESION
+    // ========================================
 
-    // =========================================
-    // CONECTAR LA MALETA
-    // =========================================
+    private void confirmarCerrarSesion() {
 
-    private void conectarMaleta() {
-
-        // La conexion real se añadira cuando integremos
-        // la parte de sensores y comunicacion del proyecto
-
-        Toast.makeText(
-                this,
-                "La conexión con la maleta todavía no está disponible",
-                Toast.LENGTH_LONG
-        ).show();
-
-        // Mantengo el estado real: sin conectar
-        tvEstadoConexion.setText("Sin conectar");
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Cerrar sesión")
+                .setMessage("¿Estás seguro de que quieres cerrar sesión?")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Cerrar sesión", (dialog, which) -> {
+                    cerrarSesion();
+                })
+                .show();
     }
 
-
-    // =========================================
+    // ========================================
     // CERRAR SESION
-    // =========================================
+    // ========================================
 
     private void cerrarSesion() {
 
@@ -161,14 +165,12 @@ public class CuentaActivity extends AppCompatActivity {
                 Toast.LENGTH_SHORT
         ).show();
 
-        // Vuelvo a la pantalla de inicio de sesion
         volverAlLogin();
     }
 
-
-    // =========================================
+    // ========================================
     // VOLVER AL INICIO DE SESION
-    // =========================================
+    // ========================================
 
     private void volverAlLogin() {
 
@@ -186,10 +188,5 @@ public class CuentaActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
-    }
-
-    public void onClickDeteccionHistorial(){
-        Intent intent = new Intent(this, Deteccion_golpes.class);
-        startActivity(intent);
     }
 }
