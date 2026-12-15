@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/barraNavegacion"
+    android:layout_width="match_parent"
+    android:layout_height="72dp"
+    android:background="#FFFFFF"
+    android:elevation="8dp"
+    android:orientation="horizontal"
+    android:gravity="center"
+    android:paddingStart="6dp"
+    android:paddingEnd="6dp"
+    android:weightSum="4">
+
+    <!-- ================================= -->
+    <!-- BOTON INICIO -->
+    <!-- ================================= -->
+
+    <LinearLayout
+        android:id="@+id/navInicio"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:contentDescription="Ir a Inicio">
+
+        <!-- Logotipo de AEGIS -->
+        <ImageView
+            android:layout_width="23dp"
+            android:layout_height="29dp"
+            android:src="@drawable/logo_aegis"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/txtNavInicio"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Inicio"
+            android:textColor="#526777"
+            android:textSize="11sp"
+            android:importantForAccessibility="no" />
+
+    </LinearLayout>
+
+    <!-- ================================= -->
+    <!-- BOTON MI MALETA -->
+    <!-- ================================= -->
+
+    <LinearLayout
+        android:id="@+id/navMiMaleta"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:contentDescription="Ir a Mi maleta">
+
+        <!-- Icono de la maleta -->
+        <ImageView
+            android:layout_width="22dp"
+            android:layout_height="29dp"
+            android:src="@drawable/maleta_verde"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/txtNavMiMaleta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mi maleta"
+            android:textColor="#526777"
+            android:textSize="11sp"
+            android:importantForAccessibility="no" />
+
+    </LinearLayout>
+
+    <!-- ================================= -->
+    <!-- BOTON HISTORIAL -->
+    <!-- ================================= -->
+
+    <LinearLayout
+        android:id="@+id/navHistorial"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:contentDescription="Ir a Historial">
+
+        <!-- Icono del historial -->
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/ic_reloj"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/txtNavHistorial"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Historial"
+            android:textColor="#526777"
+            android:textSize="11sp"
+            android:importantForAccessibility="no" />
+
+    </LinearLayout>
+
+    <!-- ================================= -->
+    <!-- BOTON MI CUENTA -->
+    <!-- ================================= -->
+
+    <LinearLayout
+        android:id="@+id/navMiCuenta"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:contentDescription="Ir a Mi cuenta">
+
+        <!-- Icono del usuario -->
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:src="@drawable/ic_usuario"
+            android:scaleType="fitCenter"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/txtNavMiCuenta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Mi cuenta"
+            android:textColor="#526777"
+            android:textSize="11sp"
+            android:importantForAccessibility="no" />
+
+    </LinearLayout>
+
+</LinearLayout>
