@@ -1,113 +1,95 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:minHeight="100dp">
+    android:minHeight="96dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    android:background="@drawable/borde_tarjeta"
+    android:padding="12dp">
 
-    <!-- FONDO DE LA TARJETA -->
-
-    <TextView
-        android:id="@+id/textView2"
-        android:layout_width="0dp"
+    <!-- BARRA LATERAL DE COLOR DE ALERTA -->
+    <View
+        android:id="@+id/vBarraColor"
+        android:layout_width="6dp"
         android:layout_height="0dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="8dp"
-        android:layout_marginBottom="4dp"
-        android:background="@drawable/borde_tarjeta"
+        android:background="#BD4A43"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <!-- ICONO DE LA MALETA AEGIS (A la derecha de la barra de color) -->
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="40dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="12dp"
+        android:src="@drawable/maleta_verde"
+        android:scaleType="fitCenter"
         android:importantForAccessibility="no"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintStart_toEndOf="@id/vBarraColor" />
 
-    <!-- CONTENIDO DE LA TARJETA -->
-
+    <!-- INFORMACION DEL AVISO (A la derecha del icono) -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:minHeight="92dp"
-        android:layout_marginStart="8dp"
+        android:layout_marginStart="12dp"
         android:layout_marginEnd="8dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:padding="12dp"
+        android:orientation="vertical"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintStart_toEndOf="@id/imageView"
+        app:layout_constraintEnd_toStartOf="@id/button2">
 
-        <!-- ICONO DE LA MALETA -->
-
-        <ImageView
-            android:id="@+id/imageView"
-            android:layout_width="40dp"
-            android:layout_height="48dp"
-            android:layout_marginEnd="12dp"
-            android:scaleType="fitCenter"
-            android:importantForAccessibility="no"
-            app:srcCompat="@drawable/maleta_verde" />
-
-        <!-- INFORMACION DE LA DETECCION -->
-
-        <LinearLayout
-            android:layout_width="0dp"
+        <!-- TITULO DEL AVISO (Golpe detectado / Posible apertura) -->
+        <TextView
+            android:id="@+id/tvTituloEvento"
+            style="@style/AegisTexto"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:text="Golpe detectado"
+            android:textColor="@color/aegis_texto_principal"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="Golpe detectado" />
 
-            <!-- FECHA DEL GOLPE -->
-
-            <TextView
-                android:id="@+id/textView3"
-                style="@style/AegisTexto"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="14sp"
-                android:text="Fecha: "
-                tools:text="Fecha: 09/12/2026" />
-
-            <!-- HORA DEL GOLPE -->
-
-            <TextView
-                android:id="@+id/textView4"
-                style="@style/AegisTextoSecundario"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textSize="14sp"
-                android:text="Hora: "
-                tools:text="Hora: 10:30" />
-
-        </LinearLayout>
-
-        <!-- BOTON DE MAS INFORMACION -->
-
-        <Button
-            android:id="@+id/button2"
-            style="@style/AegisBotonPrincipal"
-            android:layout_width="108dp"
+        <!-- FECHA Y HORA DEL AVISO -->
+        <TextView
+            android:id="@+id/textView3"
+            style="@style/AegisTextoSecundario"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minWidth="0dp"
-            android:minHeight="48dp"
-            android:layout_marginStart="8dp"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:insetTop="0dp"
-            android:insetBottom="0dp"
-            android:gravity="center"
-            android:text="Más información"
-            android:textSize="12sp"
-            android:maxLines="2"
-            app:cornerRadius="8dp"
-            app:strokeWidth="0dp" />
+            android:layout_marginTop="4dp"
+            android:text="21/11/2026 · 10:42"
+            android:textSize="13sp"
+            tools:text="21/11/2026 · 10:42" />
 
     </LinearLayout>
+
+    <!-- BOTON MAS INFORMACION (En lugar de la flecha) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/button2"
+        style="@style/AegisBotonPrincipal"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:text="Más información"
+        android:textSize="12sp"
+        android:textAllCaps="false"
+        app:cornerRadius="8dp"
+        app:backgroundTint="@color/aegis_azul_tecnologico"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

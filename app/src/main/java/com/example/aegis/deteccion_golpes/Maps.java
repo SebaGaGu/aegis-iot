@@ -25,28 +25,59 @@ public class Maps extends AppCompatActivity implements OnMapReadyCallback {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.golpes_recibidos_mas_informacion);
 
-        // Al pulsar fuera o en la X, solo se cierra este popup (Maps), sin cerrar Deteccion_golpes
-        setFinishOnTouchOutside(true);
-
-        ImageView btnCerrar = findViewById(R.id.boton_cerrar_btnINF);
+        ImageView btnVolver = findViewById(R.id.boton_cerrar_btnINF);
+        TextView tvTituloDetalle = findViewById(R.id.tvTituloDetalleGolpe);
+        TextView tvSubtituloDetalle = findViewById(R.id.tvSubtituloDetalle);
         TextView tvFecha = findViewById(R.id.fecha);
         TextView tvHora = findViewById(R.id.hora);
+        TextView tvDescripcion = findViewById(R.id.tvDescripcionDetalle);
 
-        // Cerrar únicamente este popup al pulsar la X
-        btnCerrar.setOnClickListener(v -> finish());
+        findViewById(R.id.btnCerrarDetalle).setOnClickListener(v -> finish());
 
-        // Recibir los valores del Intent
+        if (btnVolver != null) {
+            btnVolver.setOnClickListener(v -> finish());
+        }
+
         if (getIntent() != null) {
+            String tipo = getIntent().getStringExtra("tipo");
+            String titulo = getIntent().getStringExtra("titulo");
             String fecha = getIntent().getStringExtra("fecha");
             String hora = getIntent().getStringExtra("hora");
+            double fuerza = getIntent().getDoubleExtra("fuerza", 0.0);
+            double luminosidad = getIntent().getDoubleExtra("luminosidad", 0.0);
             latitud = getIntent().getDoubleExtra("latitud", 0.0);
             longitud = getIntent().getDoubleExtra("longitud", 0.0);
 
-            if (fecha != null) tvFecha.setText("Fecha: " + fecha);
-            if (hora != null) tvHora.setText("Hora: " + hora);
+            boolean isApertura = "APERTURA".equalsIgnoreCase(tipo);
+
+            if (tvTituloDetalle != null) {
+                tvTituloDetalle.setText(isApertura ? "Detalle de apertura" : "Detalle de golpe");
+            }
+
+            if (tvSubtituloDetalle != null) {
+                tvSubtituloDetalle.setText(titulo != null ? titulo : (isApertura ? "Posible apertura" : "Golpe detectado"));
+            }
+
+            if (tvFecha != null) tvFecha.setText("Fecha: " + (fecha != null ? fecha : "—"));
+            if (tvHora != null) tvHora.setText("Hora: " + (hora != null ? hora : "—"));
+
+            if (tvDescripcion != null) {
+                if (isApertura) {
+                    if (luminosidad > 0) {
+                        tvDescripcion.setText("Se registró un posible evento de apertura de la maleta con una luminosidad de " + luminosidad + " lx.");
+                    } else {
+                        tvDescripcion.setText("Se registró un posible evento de apertura de la maleta.");
+                    }
+                } else {
+                    if (fuerza > 0) {
+                        tvDescripcion.setText("Se reportó un impacto de seguridad con una fuerza registrada de " + fuerza + " G.");
+                    } else {
+                        tvDescripcion.setText("Se reportó un incidente de seguridad en la zona de embarque.");
+                    }
+                }
+            }
         }
 
-        // Cargar el mapa
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
                 .findFragmentById(R.id.mapFragment);
         if (mapFragment != null) {
@@ -58,13 +89,11 @@ public class Maps extends AppCompatActivity implements OnMapReadyCallback {
     public void onMapReady(@NonNull GoogleMap googleMap) {
         googleMap.setMapType(GoogleMap.MAP_TYPE_NORMAL);
 
-        // Posicionar en latitud y longitud recibidas
         LatLng posicionImpacto = new LatLng(latitud, longitud);
         googleMap.addMarker(new MarkerOptions()
                 .position(posicionImpacto)
-                .title("Ubicación del golpe"));
+                .title("Ubicación del evento"));
 
-        // Nivel de zoom 15
         googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(posicionImpacto, 15f));
     }
 }

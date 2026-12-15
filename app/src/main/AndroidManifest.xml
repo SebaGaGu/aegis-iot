@@ -2,8 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permiso para conectarnos a Firebase -->
+    <!-- Permisos para conectarnos a Firebase y Google Maps / Ubicación -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:name=".deteccion_golpes.AplicacionRecyclerView"
@@ -47,26 +49,34 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
         <activity
             android:name=".CuentaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
         <!-- Pantalla para realizar la conexion de la maleta -->
         <activity
             android:name=".ConexionMaletaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Pantalla del historial general de detecciones -->
         <activity
             android:name=".deteccion_golpes.Deteccion_golpes"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             tools:ignore="Instantiatable" />
+
+        <!-- Pantalla de detalle de aviso / ubicacion (Maps) -->
         <activity
             android:name=".deteccion_golpes.Maps"
             android:exported="false"
             android:label="Detalles del Golpe"
-            android:theme="@style/Theme.AppCompat.Light.Dialog"
+            android:theme="@style/Theme.AEGIS"
+            android:windowSoftInputMode="adjustResize"
             tools:ignore="Instantiatable" />
+
         <!-- Pantalla de informacion sobre AEGIS -->
         <activity
             android:name=".AcercaDeActivity"

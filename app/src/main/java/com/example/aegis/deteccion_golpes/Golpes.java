@@ -4,21 +4,16 @@ import com.google.firebase.firestore.PropertyName;
 
 public class Golpes {
     private String id;
-    private double fuerza;
-    private String fecha;
-    private String hora;
-    private double latitud;
-    private double longitud;
+    private String tipo = "GOLPE"; // "GOLPE" o "APERTURA"
+    private double fuerza = 0.0;
+    private double luminosidad = 0.0;
+    private String fotoUrl = "";
+    private String fecha = "";
+    private String hora = "";
+    private double latitud = 0.0;
+    private double longitud = 0.0;
 
     public Golpes() {
-    }
-
-    public Golpes(double fuerza, String fecha, String hora, double latitud, double longitud) {
-        this.fuerza = fuerza;
-        this.fecha = fecha;
-        this.hora = hora;
-        this.latitud = latitud;
-        this.longitud = longitud;
     }
 
     public String getId() {
@@ -29,6 +24,23 @@ public class Golpes {
         this.id = id;
     }
 
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public boolean isApertura() {
+        return "APERTURA".equalsIgnoreCase(tipo);
+    }
+
+    public String getTitulo() {
+        return isApertura() ? "Posible apertura" : "Golpe detectado";
+    }
+
+    // --- PROPIEDADES DE GOLPES ---
     @PropertyName("fuerza_golpe_recibido")
     public double getFuerza() {
         return fuerza;
@@ -36,33 +48,91 @@ public class Golpes {
 
     @PropertyName("fuerza_golpe_recibido")
     public void setFuerza(Object fuerzaObj) {
-        if (fuerzaObj instanceof Number) {
-            this.fuerza = ((Number) fuerzaObj).doubleValue();
-        } else if (fuerzaObj instanceof String) {
-            try {
-                this.fuerza = Double.parseDouble((String) fuerzaObj);
-            } catch (Exception ignored) {
-                this.fuerza = 0.0;
-            }
-        }
+        this.fuerza = parseDouble(fuerzaObj);
     }
 
     @PropertyName("golpe_recibido_fecha")
-    public String getFecha() {
+    public String getGolpeFecha() {
         return fecha;
     }
 
     @PropertyName("golpe_recibido_fecha")
-    public void setFecha(String fecha) {
-        this.fecha = fecha;
+    public void setGolpeFecha(String fecha) {
+        if (fecha != null && !fecha.isEmpty()) {
+            this.fecha = fecha;
+        }
     }
 
     @PropertyName("golpe_recibido_hora")
-    public String getHora() {
+    public String getGolpeHora() {
         return hora;
     }
 
     @PropertyName("golpe_recibido_hora")
+    public void setGolpeHora(String hora) {
+        if (hora != null && !hora.isEmpty()) {
+            this.hora = hora;
+        }
+    }
+
+    // --- PROPIEDADES DE APERTURAS ---
+    @PropertyName("apertura_foto")
+    public String getFotoUrl() {
+        return fotoUrl;
+    }
+
+    @PropertyName("apertura_foto")
+    public void setFotoUrl(String fotoUrl) {
+        this.fotoUrl = fotoUrl;
+    }
+
+    @PropertyName("apertura_luminosidad")
+    public double getLuminosidad() {
+        return luminosidad;
+    }
+
+    @PropertyName("apertura_luminosidad")
+    public void setLuminosidad(Object lumObj) {
+        this.luminosidad = parseDouble(lumObj);
+    }
+
+    @PropertyName("apertura_recibida_fecha")
+    public String getAperturaFecha() {
+        return fecha;
+    }
+
+    @PropertyName("apertura_recibida_fecha")
+    public void setAperturaFecha(String fecha) {
+        if (fecha != null && !fecha.isEmpty()) {
+            this.fecha = fecha;
+        }
+    }
+
+    @PropertyName("apertura_recibida_hora")
+    public String getAperturaHora() {
+        return hora;
+    }
+
+    @PropertyName("apertura_recibida_hora")
+    public void setAperturaHora(String hora) {
+        if (hora != null && !hora.isEmpty()) {
+            this.hora = hora;
+        }
+    }
+
+    // --- PROPIEDADES COMUNES ---
+    public String getFecha() {
+        return (fecha != null && !fecha.isEmpty()) ? fecha : "Sin fecha";
+    }
+
+    public void setFecha(String fecha) {
+        this.fecha = fecha;
+    }
+
+    public String getHora() {
+        return (hora != null && !hora.isEmpty()) ? hora : "Sin hora";
+    }
+
     public void setHora(String hora) {
         this.hora = hora;
     }
@@ -74,15 +144,7 @@ public class Golpes {
 
     @PropertyName("latitud")
     public void setLatitud(Object latObj) {
-        if (latObj instanceof Number) {
-            this.latitud = ((Number) latObj).doubleValue();
-        } else if (latObj instanceof String) {
-            try {
-                this.latitud = Double.parseDouble((String) latObj);
-            } catch (Exception ignored) {
-                this.latitud = 0.0;
-            }
-        }
+        this.latitud = parseDouble(latObj);
     }
 
     @PropertyName("longitud")
@@ -92,14 +154,18 @@ public class Golpes {
 
     @PropertyName("longitud")
     public void setLongitud(Object longObj) {
-        if (longObj instanceof Number) {
-            this.longitud = ((Number) longObj).doubleValue();
-        } else if (longObj instanceof String) {
+        this.longitud = parseDouble(longObj);
+    }
+
+    private double parseDouble(Object obj) {
+        if (obj instanceof Number) {
+            return ((Number) obj).doubleValue();
+        } else if (obj instanceof String) {
             try {
-                this.longitud = Double.parseDouble((String) longObj);
+                return Double.parseDouble((String) obj);
             } catch (Exception ignored) {
-                this.longitud = 0.0;
             }
         }
+        return 0.0;
     }
 }

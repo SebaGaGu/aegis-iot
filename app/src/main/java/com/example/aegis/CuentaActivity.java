@@ -1,13 +1,17 @@
 package com.example.aegis;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.example.aegis.deteccion_golpes.Deteccion_golpes;
@@ -18,6 +22,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class CuentaActivity extends AppCompatActivity {
+
+    private static final int REQUEST_CODE_UBICACION = 101;
 
     // Elementos de mi pantalla
     private TextView tvNombreUsuario;
@@ -59,6 +65,9 @@ public class CuentaActivity extends AppCompatActivity {
         // Muestro los datos del usuario que ha iniciado sesion
         mostrarDatosUsuario();
 
+        // Tras iniciar sesión, solicitar permisos de ubicación mediante un popup
+        comprobarYSolicitarPermisosUbicacion();
+
         // Cuando pulso conectar maleta -> Abrir la pantalla de vinculacion
         btnConectarMaleta.setOnClickListener(v -> conectarMaleta());
 
@@ -83,6 +92,28 @@ public class CuentaActivity extends AppCompatActivity {
         super.onResume();
         // Comprobar si el usuario tiene una maleta conectada para reflejarlo en pantalla
         comprobarEstadoMaleta();
+    }
+
+    private void comprobarYSolicitarPermisosUbicacion() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+
+            new AlertDialog.Builder(this)
+                    .setTitle("Permiso de ubicación")
+                    .setMessage("AEGIS necesita acceder a tu ubicación para mostrar en el mapa la localización exacta de los avisos y eventos de seguridad de tu maleta.")
+                    .setPositiveButton("Permitir", (dialog, which) -> {
+                        ActivityCompat.requestPermissions(
+                                CuentaActivity.this,
+                                new String[]{
+                                        Manifest.permission.ACCESS_FINE_LOCATION,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                },
+                                REQUEST_CODE_UBICACION
+                        );
+                    })
+                    .setNegativeButton("Ahora no", null)
+                    .show();
+        }
     }
 
     // =========================================
