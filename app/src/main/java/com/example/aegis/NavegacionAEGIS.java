@@ -89,14 +89,17 @@ public class NavegacionAEGIS {
                 abrirPantalla(pantalla, MainActivity.class)
         );
 
-        // La T20 aun no esta integrada en Develop
-        // Evito abrir una Activity que no existe
+        // ====================================
+        // ABRIR MI MALETA - T20
+        // ====================================
+
+        // Ahora que hemos incorporado la T20,
+        // puedo abrir la pantalla Mi maleta.
         navMiMaleta.setOnClickListener(v ->
-                Toast.makeText(
+                abrirPantalla(
                         pantalla,
-                        "Mi maleta estará disponible cuando se integre la T20",
-                        Toast.LENGTH_LONG
-                ).show()
+                        MiMaletaActivity.class
+                )
         );
 
         // Abro el historial actual

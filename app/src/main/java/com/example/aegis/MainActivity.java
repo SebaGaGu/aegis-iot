@@ -176,10 +176,17 @@ public class MainActivity extends AppCompatActivity {
         // CONFIGURO LOS ACCESOS RAPIDOS
         // ====================================
 
-        // Mi maleta depende de la T20
+
+        // ====================================
+        // ACCESO A MI MALETA - T20
+        // ====================================
+
+        // Ahora abro la pantalla Mi maleta
+        // que hemos incorporado al proyecto.
         btnMiMaleta.setOnClickListener(v ->
-                mostrarAvisoMiMaleta()
+                abrirMiMaleta()
         );
+
 
         // Abro el historial actual
         btnHistorial.setOnClickListener(v ->
@@ -605,18 +612,20 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ========================================
-    // AVISO DE MI MALETA
+    // ABRIR MI MALETA - T20
     // ========================================
 
-    private void mostrarAvisoMiMaleta() {
+    private void abrirMiMaleta() {
 
-        // MiMaletaActivity pertenece a la T20
-        // y todavia no existe en Develop
-        Toast.makeText(
-                this,
-                "Mi maleta estará disponible cuando se integre la T20",
-                Toast.LENGTH_LONG
-        ).show();
+        // Creo el Intent para abrir la pantalla
+        // donde consulto la maleta y sus alertas.
+        Intent intent = new Intent(
+                MainActivity.this,
+                MiMaletaActivity.class
+        );
+
+        // Abro la pantalla Mi maleta
+        startActivity(intent);
     }
 
     // ========================================

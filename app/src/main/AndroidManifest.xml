@@ -27,6 +27,17 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- ================================= -->
+        <!-- PANTALLA MI MALETA - T20 -->
+        <!-- ================================= -->
+
+        <!-- Pantalla para consultar el estado de
+             la maleta y sus alertas de seguridad -->
+        <activity
+            android:name=".MiMaletaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Pantalla para crear una cuenta de usuario -->
         <activity
             android:name=".RegistroActivity"
