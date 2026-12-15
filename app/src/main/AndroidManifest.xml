@@ -51,6 +51,11 @@
             android:name=".CuentaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Pantalla para realizar la conexion de la maleta -->
+        <activity
+            android:name=".ConexionMaletaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".deteccion_golpes.Deteccion_golpes"
             android:exported="false"

@@ -118,18 +118,11 @@ public class CuentaActivity extends AppCompatActivity {
     // =========================================
 
     private void conectarMaleta() {
-
-        // La conexion real se añadira cuando integremos
-        // la parte de sensores y comunicacion del proyecto
-
-        Toast.makeText(
-                this,
-                "La conexión con la maleta todavía no está disponible",
-                Toast.LENGTH_LONG
-        ).show();
-
-        // Mantengo el estado real: sin conectar
-        tvEstadoConexion.setText("Sin conectar");
+        Intent intent = new Intent(
+                CuentaActivity.this,
+                ConexionMaletaActivity.class
+        );
+        startActivity(intent);
     }
 
 
