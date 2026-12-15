@@ -1,14 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<ScrollView
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/aegis_fondo"
-    android:fillViewport="true"
-    android:overScrollMode="never">
+    android:orientation="vertical"
+    android:background="@color/aegis_fondo">
+
+    <!-- Contenido de Mi cuenta con scroll -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/aegis_fondo"
+        android:fillViewport="true"
+        android:overScrollMode="never">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -254,6 +261,21 @@
             android:scaleType="fitXY"
             android:importantForAccessibility="no" />
 
+
     </LinearLayout>
 
-</ScrollView>
+    </ScrollView>
+
+    <!-- ================================= -->
+    <!-- BARRA GLOBAL DE NAVEGACION -->
+    <!-- ================================= -->
+
+    <!-- Reutilizo la barra de la T17 -->
+    <include
+        android:id="@+id/barraNavegacion"
+        layout="@layout/barra_navegacion"
+        android:layout_width="match_parent"
+        android:layout_height="72dp" />
+
+</LinearLayout>
+

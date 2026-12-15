@@ -60,6 +60,18 @@ public class MiMaletaActivity extends AppCompatActivity {
         setContentView(R.layout.activity_mi_maleta);
 
         // ========================================
+        // RECIBIR LA MALETA SELECCIONADA EN INICIO
+        // ========================================
+
+        // Cuando pulso una tarjeta del RecyclerView,
+        // Inicio me envia el ID de esa maleta.
+        // Lo guardo para consultar sus datos.
+
+        idMaletaSeleccionada = getIntent().getStringExtra(
+                "idMaletaSeleccionada"
+        );
+
+        // ========================================
         // BARRA GLOBAL DE NAVEGACION DE AEGIS
         // ========================================
 

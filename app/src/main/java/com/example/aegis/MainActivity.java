@@ -14,70 +14,71 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.aegis.deteccion_golpes.Deteccion_golpes;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 
 public class MainActivity extends AppCompatActivity {
 
     // ========================================
-    // ELEMENTOS DE MI PANTALLA DE INICIO
+    // ELEMENTOS DE LA PANTALLA INICIO
     // ========================================
 
     private TextView tvSaludo;
-    private TextView tvNombreMaletaInicio;
-    private TextView tvEstadoMaletaInicio;
-    private TextView tvVigilanciaInicio;
+    private TextView tvSinMaletasInicio;
     private TextView tvMensajeInicio;
     private TextView tvEventosRecientes;
 
-    // Botones principales
     private Button btnActualizarInicio;
     private Button btnVincularMaleta;
 
-    // Accesos rapidos
-    private View btnMiMaleta;
-    private View btnHistorial;
-
-    // Tres puntitos de la cabecera
     private View btnMasOpciones;
-
-    // Componente comun de navegacion
     private View barraNavegacion;
 
-    // Firebase Authentication y Firestore
+    // ========================================
+    // RECYCLERVIEW DE MALETAS
+    // ========================================
+
+    // Aqui voy a mostrar todas las maletas
+    // que el usuario tenga guardadas en Firebase
+    private RecyclerView rvMaletasInicio;
+
+    // Adaptador que rellena las tarjetas
+    // con los datos obtenidos de Firestore
+    private AdaptadorMaletasInicio adaptadorMaletas;
+
+    // ========================================
+    // FIREBASE
+    // ========================================
+
     private FirebaseAuth auth;
     private FirebaseFirestore db;
 
-    // Colores que utilizamos en AEGIS
-    private final int COLOR_VERDE =
-            Color.parseColor("#35765C");
-
-    private final int COLOR_ROJO =
-            Color.parseColor("#BD4A43");
-
-    private final int COLOR_GRIS =
+    // Colores que utilizo en AEGIS
+    private static final int COLOR_GRIS =
             Color.parseColor("#526777");
 
+    private static final int COLOR_ROJO =
+            Color.parseColor("#BD4A43");
+
     // ========================================
-    // INICIAR LA PANTALLA PRINCIPAL
+    // INICIAR LA PANTALLA
     // ========================================
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Configuro la pantalla para utilizar
-        // correctamente el espacio del movil
+        // Configuro los bordes de la pantalla
         EdgeToEdge.enable(this);
 
-        // Cargo el diseño que hemos creado
+        // Cargo el nuevo diseño de Inicio
         setContentView(R.layout.activity_main);
 
-        // Ajusto los margenes de las barras del sistema
+        // Ajusto el contenido a las barras del sistema
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.main),
                 (v, insets) -> {
@@ -98,20 +99,13 @@ public class MainActivity extends AppCompatActivity {
         );
 
         // ====================================
-        // RELACIONO LOS TEXTVIEW CON EL XML
+        // RELACIONO LOS ELEMENTOS CON EL XML
         // ====================================
 
-        tvSaludo =
-                findViewById(R.id.tvSaludo);
+        tvSaludo = findViewById(R.id.tvSaludo);
 
-        tvNombreMaletaInicio =
-                findViewById(R.id.tvNombreMaletaInicio);
-
-        tvEstadoMaletaInicio =
-                findViewById(R.id.tvEstadoMaletaInicio);
-
-        tvVigilanciaInicio =
-                findViewById(R.id.tvVigilanciaInicio);
+        tvSinMaletasInicio =
+                findViewById(R.id.tvSinMaletasInicio);
 
         tvMensajeInicio =
                 findViewById(R.id.tvMensajeInicio);
@@ -119,30 +113,20 @@ public class MainActivity extends AppCompatActivity {
         tvEventosRecientes =
                 findViewById(R.id.tvEventosRecientes);
 
-        // ====================================
-        // RELACIONO LOS BOTONES CON EL XML
-        // ====================================
-
         btnActualizarInicio =
                 findViewById(R.id.btnActualizarInicio);
 
         btnVincularMaleta =
                 findViewById(R.id.btnVincularMaleta);
 
-        // Accesos rapidos
-        btnMiMaleta =
-                findViewById(R.id.btnMiMaleta);
-
-        btnHistorial =
-                findViewById(R.id.btnHistorial);
-
-        // Tres puntitos de la cabecera
         btnMasOpciones =
                 findViewById(R.id.btnMasOpciones);
 
-        // Barra inferior comun
         barraNavegacion =
                 findViewById(R.id.barraNavegacion);
+
+        rvMaletasInicio =
+                findViewById(R.id.rvMaletasInicio);
 
         // ====================================
         // INICIALIZO FIREBASE
@@ -153,60 +137,40 @@ public class MainActivity extends AppCompatActivity {
         db = FirebaseFirestore.getInstance();
 
         // ====================================
-        // CONFIGURO LOS BOTONES PRINCIPALES
+        // CONFIGURO EL RECYCLERVIEW
         // ====================================
 
-        // Cuando pulso Actualizar vuelvo a
-        // consultar los datos de Firestore
+        configurarRecyclerView();
+
+        // ====================================
+        // CONFIGURO LOS BOTONES
+        // ====================================
+
+        // Cuando pulso Actualizar vuelvo
+        // a consultar las maletas en Firebase
         btnActualizarInicio.setOnClickListener(v ->
-                cargarDatosMaleta()
+                cargarMaletas()
         );
 
-        // La vinculacion aun no esta integrada
-        btnVincularMaleta.setOnClickListener(v -> {
-
-            Toast.makeText(
-                    this,
-                    "La vinculación de maletas todavía no está disponible",
-                    Toast.LENGTH_LONG
-            ).show();
-        });
-
-        // ====================================
-        // CONFIGURO LOS ACCESOS RAPIDOS
-        // ====================================
-
-
-        // ====================================
-        // ACCESO A MI MALETA - T20
-        // ====================================
-
-        // Ahora abro la pantalla Mi maleta
-        // que hemos incorporado al proyecto.
-        btnMiMaleta.setOnClickListener(v ->
-                abrirMiMaleta()
+        // La vinculacion fisica de maletas
+        // todavia no esta implementada
+        btnVincularMaleta.setOnClickListener(v ->
+                Toast.makeText(
+                        this,
+                        "La vinculación de maletas todavía no está disponible",
+                        Toast.LENGTH_LONG
+                ).show()
         );
 
-
-        // Abro el historial actual
-        btnHistorial.setOnClickListener(v ->
-                abrirHistorial()
-        );
-
-        // ====================================
-        // CONFIGURO LOS TRES PUNTITOS
-        // ====================================
-
+        // Menu de tres puntitos
         btnMasOpciones.setOnClickListener(v ->
                 mostrarMenuOpciones()
         );
 
         // ====================================
-        // CONFIGURO LA NAVEGACION GLOBAL
+        // BARRA GLOBAL DE NAVEGACION
         // ====================================
 
-        // Utilizo el componente comun que
-        // hemos creado para todas las pantallas
         NavegacionAEGIS.configurar(
                 this,
                 barraNavegacion,
@@ -217,12 +181,55 @@ public class MainActivity extends AppCompatActivity {
         // EVENTOS RECIENTES
         // ====================================
 
-        // Todavia no consulto eventos porque
-        // falta integrar el historial completo
+        // Mantengo este apartado pendiente
+        // hasta integrar el resumen del historial
         tvEventosRecientes.setText(
                 "El resumen de eventos estará disponible " +
                         "cuando se integre el historial completo."
         );
+    }
+
+    // ========================================
+    // CONFIGURAR EL RECYCLERVIEW
+    // ========================================
+
+    private void configurarRecyclerView() {
+
+        // Muestro las tarjetas una debajo de otra
+        rvMaletasInicio.setLayoutManager(
+                new LinearLayoutManager(this)
+        );
+
+        // Evito que el RecyclerView tenga
+        // un desplazamiento independiente
+        // porque ya esta dentro del ScrollView
+        rvMaletasInicio.setNestedScrollingEnabled(false);
+
+        // Creo el adaptador que hemos desarrollado
+        adaptadorMaletas = new AdaptadorMaletasInicio(
+                idMaleta -> {
+
+                    // Cuando pulso una tarjeta,
+                    // abro la pantalla Mi maleta
+                    Intent intent = new Intent(
+                            MainActivity.this,
+                            MiMaletaActivity.class
+                    );
+
+                    // Envio el ID de la maleta pulsada.
+                    // Despues adaptaremos MiMaletaActivity
+                    // para seleccionar ese ID directamente.
+                    intent.putExtra(
+                            "idMaletaSeleccionada",
+                            idMaleta
+                    );
+
+                    startActivity(intent);
+                }
+        );
+
+        // Asigno el adaptador al RecyclerView
+        rvMaletasInicio.setAdapter(adaptadorMaletas);
     }
 
     // ========================================
@@ -233,13 +240,14 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
 
-        // Compruebo si el usuario sigue identificado
+        // Compruebo que hay una sesion abierta
         if (!mostrarUsuario()) {
             return;
         }
 
-        // Consulto los datos al entrar o volver
-        cargarDatosMaleta();
+        // Consulto las maletas al abrir Inicio
+        // o al volver desde otra pantalla
+        cargarMaletas();
     }
 
     // ========================================
@@ -248,36 +256,32 @@ public class MainActivity extends AppCompatActivity {
 
     private boolean mostrarUsuario() {
 
-        // Obtengo el usuario de Firebase
         FirebaseUser usuario = auth.getCurrentUser();
 
-        // Si no hay sesion, vuelvo al login
+        // Si no hay usuario vuelvo al Login
         if (usuario == null) {
             volverAlLogin();
             return false;
         }
 
-        // Obtengo su nombre
+        // Obtengo el nombre de Firebase
         String nombre = usuario.getDisplayName();
 
-        // Si no tiene nombre, utilizo uno por defecto
         if (nombre == null || nombre.trim().isEmpty()) {
             nombre = "usuario";
         }
 
-        // Muestro el mensaje de bienvenida
         tvSaludo.setText("Bienvenido, " + nombre);
 
         return true;
     }
 
     // ========================================
-    // CONSULTAR EL ESTADO DE LA MALETA
+    // CONSULTAR TODAS LAS MALETAS EN FIRESTORE
     // ========================================
 
-    private void cargarDatosMaleta() {
+    private void cargarMaletas() {
 
-        // Compruebo el usuario autenticado
         FirebaseUser usuario = auth.getCurrentUser();
 
         if (usuario == null) {
@@ -285,56 +289,44 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        // Desactivo Actualizar durante la consulta
+        // Desactivo el boton mientras consulto
         btnActualizarInicio.setEnabled(false);
 
-        // Indico que estoy consultando Firebase
-        tvNombreMaletaInicio.setText(
-                "Consultando maleta..."
-        );
-
-        tvEstadoMaletaInicio.setText(
-                "Consultando..."
-        );
-
-        tvEstadoMaletaInicio.setTextColor(
-                COLOR_GRIS
-        );
-
-        tvVigilanciaInicio.setText(
-                "Consultando..."
-        );
-
-        tvVigilanciaInicio.setTextColor(
-                COLOR_GRIS
-        );
+        // Oculto el mensaje de lista vacia
+        // hasta saber si hay maletas
+        tvSinMaletasInicio.setVisibility(View.GONE);
 
         tvMensajeInicio.setText(
-                "Consultando información de Firestore..."
+                "Consultando maletas en Firestore..."
         );
 
-        tvMensajeInicio.setTextColor(
-                COLOR_GRIS
-        );
+        tvMensajeInicio.setTextColor(COLOR_GRIS);
 
         // ====================================
         // CONSULTA A FIRESTORE
         // ====================================
 
-        // Busco las maletas asociadas
-        // al UID del usuario identificado
+        // Antes consultabamos una sola maleta.
+        // Ahora recupero todos los documentos
+        // asociados al usuario identificado.
+
         db.collection("Usuarios")
                 .document(usuario.getUid())
                 .collection("Maletas")
                 .get()
                 .addOnSuccessListener(resultado -> {
 
-                    // Compruebo que la pantalla siga abierta
+                    // Compruebo que la Activity exista
                     if (isFinishing() || isDestroyed()) {
                         return;
                     }
 
                     btnActualizarInicio.setEnabled(true);
+
+                    // Paso todas las maletas al adaptador
+                    adaptadorMaletas.actualizarMaletas(
+                            resultado.getDocuments()
+                    );
 
                     // ====================================
                     // USUARIO SIN MALETAS
@@ -342,78 +334,42 @@ public class MainActivity extends AppCompatActivity {
 
                     if (resultado.isEmpty()) {
 
-                        tvNombreMaletaInicio.setText(
-                                "Sin maleta asociada"
-                        );
-
-                        tvEstadoMaletaInicio.setText(
-                                "Sin información"
-                        );
-
-                        tvEstadoMaletaInicio.setTextColor(
-                                COLOR_GRIS
-                        );
-
-                        tvVigilanciaInicio.setText(
-                                "No disponible"
-                        );
-
-                        tvVigilanciaInicio.setTextColor(
-                                COLOR_GRIS
+                        // No hay documentos en la coleccion
+                        tvSinMaletasInicio.setVisibility(
+                                View.VISIBLE
                         );
 
                         tvMensajeInicio.setText(
-                                "No hay ninguna maleta asociada a esta cuenta."
+                                "No hay maletas asociadas a esta cuenta."
                         );
 
                         return;
                     }
 
                     // ====================================
-                    // USUARIO CON VARIAS MALETAS
+                    // USUARIO CON UNA O VARIAS MALETAS
                     // ====================================
 
-                    if (resultado.size() > 1) {
+                    tvSinMaletasInicio.setVisibility(
+                            View.GONE
+                    );
 
-                        // No selecciono una maleta al azar
-                        tvNombreMaletaInicio.setText(
-                                "Varias maletas asociadas"
-                        );
+                    int cantidad = resultado.size();
 
-                        tvEstadoMaletaInicio.setText(
-                                "Sin seleccionar"
-                        );
-
-                        tvEstadoMaletaInicio.setTextColor(
-                                COLOR_GRIS
-                        );
-
-                        tvVigilanciaInicio.setText(
-                                "Sin seleccionar"
-                        );
-
-                        tvVigilanciaInicio.setTextColor(
-                                COLOR_GRIS
-                        );
+                    // Muestro cuantas maletas se han obtenido
+                    if (cantidad == 1) {
 
                         tvMensajeInicio.setText(
-                                "Hay varias maletas asociadas. " +
-                                        "El resumen individual estará disponible " +
-                                        "cuando se integre Mi maleta."
+                                "1 maleta obtenida de Firestore."
                         );
 
-                        return;
+                    } else {
+
+                        tvMensajeInicio.setText(
+                                cantidad +
+                                        " maletas obtenidas de Firestore."
+                        );
                     }
-
-                    // ====================================
-                    // USUARIO CON UNA MALETA
-                    // ====================================
-
-                    DocumentSnapshot maleta =
-                            resultado.getDocuments().get(0);
-
-                    // Muestro los datos de esta maleta
-                    mostrarEstadoMaleta(maleta);
 
                 })
                 .addOnFailureListener(error -> {
@@ -424,27 +380,15 @@ public class MainActivity extends AppCompatActivity {
 
                     btnActualizarInicio.setEnabled(true);
 
-                    // Muestro un mensaje de error
-                    tvNombreMaletaInicio.setText(
-                            "Mi maleta AEGIS"
+                    // Limpio los datos anteriores para
+                    // no mostrar informacion desactualizada
+                    adaptadorMaletas.actualizarMaletas(null);
+
+                    tvSinMaletasInicio.setVisibility(
+                            View.GONE
                     );
 
-                    tvEstadoMaletaInicio.setText(
-                            "Estado no disponible"
-                    );
-
-                    tvEstadoMaletaInicio.setTextColor(
-                            COLOR_GRIS
-                    );
-
-                    tvVigilanciaInicio.setText(
-                            "No disponible"
-                    );
-
-                    tvVigilanciaInicio.setTextColor(
-                            COLOR_GRIS
-                    );
-
+                    // Informo de que ha fallado la consulta
                     tvMensajeInicio.setText(
                             "Error al consultar Firestore. " +
                                     "Comprueba Internet y los permisos."
@@ -457,134 +401,35 @@ public class MainActivity extends AppCompatActivity {
     }
 
     // ========================================
-    // MOSTRAR LOS DATOS DE LA MALETA
-    // ========================================
-
-    private void mostrarEstadoMaleta(
-            DocumentSnapshot maleta) {
-
-        // Obtengo el nombre de la maleta
-        String nombre = maleta.getString("nombre");
-
-        // Si no tiene nombre, utilizo uno por defecto
-        if (nombre == null || nombre.trim().isEmpty()) {
-            nombre = "Mi maleta AEGIS";
-        }
-
-        tvNombreMaletaInicio.setText(nombre);
-
-        // Consulto los estados que estan
-        // guardados en el documento de Firestore
-        Boolean conectada =
-                maleta.getBoolean("maleta_conectada");
-
-        Boolean vigilancia =
-                maleta.getBoolean("vigilancia_activada");
-
-        // ====================================
-        // ESTADO DE CONEXION
-        // ====================================
-
-        if (conectada == null) {
-
-            tvEstadoMaletaInicio.setText(
-                    "Estado desconocido"
-            );
-
-            tvEstadoMaletaInicio.setTextColor(
-                    COLOR_GRIS
-            );
-
-        } else if (conectada) {
-
-            tvEstadoMaletaInicio.setText(
-                    "Conectada (según Firestore)"
-            );
-
-            tvEstadoMaletaInicio.setTextColor(
-                    COLOR_VERDE
-            );
-
-        } else {
-
-            tvEstadoMaletaInicio.setText(
-                    "Sin conectar"
-            );
-
-            tvEstadoMaletaInicio.setTextColor(
-                    COLOR_GRIS
-            );
-        }
-
-        // ====================================
-        // ESTADO DE VIGILANCIA
-        // ====================================
-
-        if (vigilancia == null) {
-
-            tvVigilanciaInicio.setText(
-                    "Vigilancia desconocida"
-            );
-
-            tvVigilanciaInicio.setTextColor(
-                    COLOR_GRIS
-            );
-
-        } else if (vigilancia) {
-
-            tvVigilanciaInicio.setText(
-                    "Vigilancia activada"
-            );
-
-            tvVigilanciaInicio.setTextColor(
-                    COLOR_VERDE
-            );
-
-        } else {
-
-            tvVigilanciaInicio.setText(
-                    "Vigilancia desactivada"
-            );
-
-            tvVigilanciaInicio.setTextColor(
-                    COLOR_ROJO
-            );
-        }
-
-        // Aclaro que la informacion procede
-        // de los valores guardados en Firestore
-        tvMensajeInicio.setText(
-                "Datos obtenidos de Firestore. " +
-                        "La conexión física no se comprueba en tiempo real."
-        );
-
-        tvMensajeInicio.setTextColor(
-                COLOR_GRIS
-        );
-    }
-
-    // ========================================
-    // MOSTRAR EL MENU DE TRES PUNTITOS
+    // MENU DE TRES PUNTITOS
     // ========================================
 
     private void mostrarMenuOpciones() {
 
-        // Creo el menu de la cabecera
         PopupMenu menu = new PopupMenu(
                 this,
                 btnMasOpciones
         );
 
         // Añado la opcion Acerca de
-        menu.getMenu().add(0, 1, 0, "Acerca de");
+        menu.getMenu().add(
+                0,
+                1,
+                0,
+                "Acerca de"
+        );
 
-        // Detecto cuando selecciono una opcion
         menu.setOnMenuItemClickListener(item -> {
 
             if (item.getItemId() == 1) {
 
                 // Abro la pantalla de nuestro compañero
-                abrirAcercaDe();
+                Intent intent = new Intent(
+                        MainActivity.this,
+                        AcercaDeActivity.class
+                );
+
+                startActivity(intent);
 
                 return true;
             }
@@ -592,56 +437,7 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
-        // Muestro el menu
         menu.show();
-    }
-
-    // ========================================
-    // ABRIR ACERCA DE
-    // ========================================
-
-    private void abrirAcercaDe() {
-
-        // Esta Activity ya existe en Develop
-        Intent intent = new Intent(
-                MainActivity.this,
-                AcercaDeActivity.class
-        );
-
-        startActivity(intent);
-    }
-
-    // ========================================
-    // ABRIR MI MALETA - T20
-    // ========================================
-
-    private void abrirMiMaleta() {
-
-        // Creo el Intent para abrir la pantalla
-        // donde consulto la maleta y sus alertas.
-        Intent intent = new Intent(
-                MainActivity.this,
-                MiMaletaActivity.class
-        );
-
-        // Abro la pantalla Mi maleta
-        startActivity(intent);
-    }
-
-    // ========================================
-    // ABRIR HISTORIAL
-    // ========================================
-
-    private void abrirHistorial() {
-
-        // Utilizo la pantalla de detecciones
-        // que ya existe en Develop
-        Intent intent = new Intent(
-                MainActivity.this,
-                Deteccion_golpes.class
-        );
-
-        startActivity(intent);
     }
 
     // ========================================
@@ -662,7 +458,7 @@ public class MainActivity extends AppCompatActivity {
         );
 
         // Limpio las pantallas anteriores
-        // para impedir acceder sin iniciar sesion
+        // para impedir volver sin iniciar sesion
         intent.addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK |
                         Intent.FLAG_ACTIVITY_CLEAR_TASK

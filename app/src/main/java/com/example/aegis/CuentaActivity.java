@@ -32,6 +32,19 @@ public class CuentaActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_cuenta);
 
+        // ========================================
+        // BARRA GLOBAL DE NAVEGACION DE AEGIS
+        // ========================================
+
+        // Utilizo la misma barra inferior que
+        // tenemos en Inicio y Mi maleta.
+        // Marco Mi cuenta como pantalla seleccionada.
+        NavegacionAEGIS.configurar(
+                this,
+                findViewById(R.id.barraNavegacion),
+                NavegacionAEGIS.MI_CUENTA
+        );
+
         // Busco los elementos que he creado en el XML
         tvNombreUsuario = findViewById(R.id.tvNombreUsuario);
         tvCorreoUsuario = findViewById(R.id.tvCorreoUsuario);
