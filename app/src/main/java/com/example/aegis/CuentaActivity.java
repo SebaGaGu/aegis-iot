@@ -3,14 +3,19 @@ package com.example.aegis;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.example.aegis.deteccion_golpes.Deteccion_golpes;
+import com.google.android.material.card.MaterialCardView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class CuentaActivity extends AppCompatActivity {
 
@@ -18,14 +23,17 @@ public class CuentaActivity extends AppCompatActivity {
     private TextView tvNombreUsuario;
     private TextView tvCorreoUsuario;
     private TextView tvEstadoConexion;
+    private ImageView ivEstadoConexion;
+    private MaterialCardView cardEstadoConexion;
 
     private Button btnConectarMaleta;
     private Button btnCerrarSesion;
     private Button btnGolpes;
     private Button btnAcercaDe;
 
-    // Firebase Authentication
+    // Firebase Authentication y Firestore
     private FirebaseAuth auth;
+    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,6 +44,8 @@ public class CuentaActivity extends AppCompatActivity {
         tvNombreUsuario = findViewById(R.id.tvNombreUsuario);
         tvCorreoUsuario = findViewById(R.id.tvCorreoUsuario);
         tvEstadoConexion = findViewById(R.id.tvEstadoConexion);
+        ivEstadoConexion = findViewById(R.id.ivEstadoConexion);
+        cardEstadoConexion = findViewById(R.id.cardEstadoConexion);
 
         btnConectarMaleta = findViewById(R.id.btnConectarMaleta);
         btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
@@ -44,11 +54,12 @@ public class CuentaActivity extends AppCompatActivity {
 
         // Inicializo Firebase
         auth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
 
         // Muestro los datos del usuario que ha iniciado sesion
         mostrarDatosUsuario();
 
-        // Cuando pulso conectar maleta
+        // Cuando pulso conectar maleta -> Abrir la pantalla de vinculacion
         btnConectarMaleta.setOnClickListener(v -> conectarMaleta());
 
         // Cuando pulso cerrar sesion
@@ -56,6 +67,7 @@ public class CuentaActivity extends AppCompatActivity {
 
         // Cuando pulso Historial Detecciones
         btnGolpes.setOnClickListener(v -> onClickDeteccionHistorial());
+
         // Cuando pulso Acerca de AEGIS
         btnAcercaDe.setOnClickListener(v -> {
             Intent intent = new Intent(
@@ -66,19 +78,21 @@ public class CuentaActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Comprobar si el usuario tiene una maleta conectada para reflejarlo en pantalla
+        comprobarEstadoMaleta();
+    }
 
     // =========================================
     // MOSTRAR LOS DATOS DEL USUARIO
     // =========================================
 
     private void mostrarDatosUsuario() {
-
-        // Obtengo el usuario que esta identificado en Firebase
         FirebaseUser usuario = auth.getCurrentUser();
 
-        // Si no hay ningun usuario, vuelvo al login
         if (usuario == null) {
-
             Toast.makeText(
                     this,
                     "Debes iniciar sesión",
@@ -86,32 +100,90 @@ public class CuentaActivity extends AppCompatActivity {
             ).show();
 
             volverAlLogin();
-
             return;
         }
 
-        // Obtengo el nombre y el correo del usuario
         String nombre = usuario.getDisplayName();
         String correo = usuario.getEmail();
 
-        // Si el usuario no tiene nombre, muestro uno por defecto
         if (nombre == null || nombre.trim().isEmpty()) {
             nombre = "Usuario de AEGIS";
         }
 
-        // Si el usuario no tiene correo, muestro un mensaje
         if (correo == null || correo.trim().isEmpty()) {
             correo = "Correo no disponible";
         }
 
-        // Muestro los datos en mi pantalla
         tvNombreUsuario.setText(nombre);
         tvCorreoUsuario.setText(correo);
-
-        // De momento la maleta no esta conectada
-        tvEstadoConexion.setText("Sin conectar");
     }
 
+    // =========================================
+    // COMPROBAR SI LA MALETA ESTÁ CONECTADA
+    // =========================================
+
+    private void comprobarEstadoMaleta() {
+        FirebaseUser usuario = auth.getCurrentUser();
+        if (usuario == null) return;
+
+        String uid = usuario.getUid();
+
+        // Ruta: Usuarios / {uid} / Maletas
+        db.collection("Usuarios")
+                .document(uid)
+                .collection("Maletas")
+                .get()
+                .addOnCompleteListener(task -> {
+                    if (task.isSuccessful() && task.getResult() != null && !task.getResult().isEmpty()) {
+                        boolean maletaConectada = false;
+                        String nombreMaleta = "";
+
+                        for (DocumentSnapshot doc : task.getResult().getDocuments()) {
+                            Boolean conectada = doc.getBoolean("maleta_conectada");
+                            if (conectada != null && conectada) {
+                                maletaConectada = true;
+                                nombreMaleta = doc.getString("nombre");
+                                if (nombreMaleta == null || nombreMaleta.isEmpty()) {
+                                    nombreMaleta = "Maleta conectada";
+                                }
+                                break;
+                            }
+                        }
+
+                        if (maletaConectada) {
+                            tvEstadoConexion.setText("Conectada: " + nombreMaleta);
+                            tvEstadoConexion.setTextColor(ContextCompat.getColor(this, R.color.aegis_verde));
+
+                            if (cardEstadoConexion != null) {
+                                cardEstadoConexion.setCardBackgroundColor(ContextCompat.getColor(this, R.color.aegis_fondo_conectado));
+                            }
+
+                            if (ivEstadoConexion != null) {
+                                ivEstadoConexion.setImageResource(R.drawable.ic_vincular);
+                                ivEstadoConexion.setColorFilter(ContextCompat.getColor(this, R.color.aegis_verde));
+                            }
+                        } else {
+                            mostrarSinConectar();
+                        }
+                    } else {
+                        mostrarSinConectar();
+                    }
+                });
+    }
+
+    private void mostrarSinConectar() {
+        tvEstadoConexion.setText("Sin conectar");
+        tvEstadoConexion.setTextColor(ContextCompat.getColor(this, R.color.aegis_texto_secundario));
+
+        if (cardEstadoConexion != null) {
+            cardEstadoConexion.setCardBackgroundColor(ContextCompat.getColor(this, R.color.aegis_fondo_desconectado));
+        }
+
+        if (ivEstadoConexion != null) {
+            ivEstadoConexion.setImageResource(R.drawable.ic_informacion);
+            ivEstadoConexion.setColorFilter(ContextCompat.getColor(this, R.color.aegis_texto_secundario));
+        }
+    }
 
     // =========================================
     // CONECTAR LA MALETA
@@ -125,14 +197,11 @@ public class CuentaActivity extends AppCompatActivity {
         startActivity(intent);
     }
 
-
     // =========================================
     // CERRAR SESION
     // =========================================
 
     private void cerrarSesion() {
-
-        // Cierro la sesion actual de Firebase
         auth.signOut();
 
         Toast.makeText(
@@ -141,24 +210,19 @@ public class CuentaActivity extends AppCompatActivity {
                 Toast.LENGTH_SHORT
         ).show();
 
-        // Vuelvo a la pantalla de inicio de sesion
         volverAlLogin();
     }
-
 
     // =========================================
     // VOLVER AL INICIO DE SESION
     // =========================================
 
     private void volverAlLogin() {
-
         Intent intent = new Intent(
                 CuentaActivity.this,
                 LoginActivity.class
         );
 
-        // Limpio las pantallas anteriores para que
-        // no se pueda volver a la cuenta con Atras
         intent.addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK |
                         Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -168,7 +232,7 @@ public class CuentaActivity extends AppCompatActivity {
         finish();
     }
 
-    public void onClickDeteccionHistorial(){
+    public void onClickDeteccionHistorial() {
         Intent intent = new Intent(this, Deteccion_golpes.class);
         startActivity(intent);
     }

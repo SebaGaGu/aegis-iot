@@ -186,16 +186,26 @@ public class ConexionMaletaActivity extends AppCompatActivity {
     }
 
     private void crearSensoresIniciales(DocumentReference refMaletaUsuario) {
-        // Estructura de sensores vista en capturas de Firebase:
-        // Usuarios / {uuid} / Maletas / {idMaleta} / Sensores / Sensor_Luz
-        // Usuarios / {uuid} / Maletas / {idMaleta} / Sensores / Sensor_Tilt
-        // Usuarios / {uuid} / Maletas / {idMaleta} / Sensores / Sensor_RFID
+        // Estructura de sensores y sus subcolecciones para el usuario actual (sin campos iniciales en los historiales):
+        // 1. Sensor_Luz -> Historial_aperturas
+        DocumentReference refSensorLuz = refMaletaUsuario.collection("Sensores").document("Sensor_Luz");
         Map<String, Object> datosSensorLuz = new HashMap<>();
         datosSensorLuz.put("aviso_apertura_activado", false);
+        refSensorLuz.set(datosSensorLuz);
+        refSensorLuz.collection("Historial_aperturas").document("Apertura 1").set(new HashMap<>());
 
-        refMaletaUsuario.collection("Sensores").document("Sensor_Luz").set(datosSensorLuz);
-        refMaletaUsuario.collection("Sensores").document("Sensor_Tilt").set(new HashMap<>());
-        refMaletaUsuario.collection("Sensores").document("Sensor_RFID").set(new HashMap<>());
+        // 2. Sensor_Tilt -> Historial_golpes
+        DocumentReference refSensorTilt = refMaletaUsuario.collection("Sensores").document("Sensor_Tilt");
+        Map<String, Object> datosSensorTilt = new HashMap<>();
+        refSensorTilt.set(datosSensorTilt);
+        refSensorTilt.collection("Historial_golpes").document("Golpe 1").set(new HashMap<>());
+
+        // 3. Sensor_RFID -> Historial_lecturas
+        DocumentReference refSensorRfid = refMaletaUsuario.collection("Sensores").document("Sensor_RFID");
+        Map<String, Object> datosSensorRfid = new HashMap<>();
+        datosSensorRfid.put("sensor_rfid", "");
+        refSensorRfid.set(datosSensorRfid);
+        refSensorRfid.collection("Historial_lecturas").document("lectura 1").set(new HashMap<>());
     }
 
     private void mostrarExitoYFinalizar() {
