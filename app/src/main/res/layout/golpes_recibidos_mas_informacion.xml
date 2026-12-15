@@ -171,14 +171,14 @@
                     android:layout_height="match_parent" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- SECCION FOTO DE APERTURA -->
+            <!-- SECCION FOTO DE LA APERTURA (Oculta por defecto con GONE) -->
             <TextView
                 android:id="@+id/tvTituloFotoApertura"
                 style="@style/AegisSubtitulo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Foto de apertura"
+                android:text="Foto de la apertura"
                 android:textSize="16sp"
                 android:visibility="gone" />
 
@@ -186,7 +186,7 @@
                 android:id="@+id/cardFotoApertura"
                 style="@style/AegisTarjeta"
                 android:layout_width="match_parent"
-                android:layout_height="220dp"
+                android:layout_height="240dp"
                 android:layout_marginTop="8dp"
                 app:cardCornerRadius="16dp"
                 app:cardBackgroundColor="@color/aegis_superficie"

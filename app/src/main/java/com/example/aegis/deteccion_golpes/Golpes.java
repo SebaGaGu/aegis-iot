@@ -75,15 +75,59 @@ public class Golpes {
         }
     }
 
-    // --- PROPIEDADES DE APERTURAS ---
-    @PropertyName("apertura_foto")
+    // --- PROPIEDADES DE APERTURAS (SOPORTE MULTIPLES NOMBRES DE CAMPO) ---
+    @PropertyName("imagen_url")
     public String getFotoUrl() {
         return fotoUrl;
     }
 
+    @PropertyName("imagen_url")
+    public void setImagenUrl(String imagenUrl) {
+        if (imagenUrl != null && !imagenUrl.isEmpty()) {
+            this.fotoUrl = imagenUrl;
+        }
+    }
+
     @PropertyName("apertura_foto")
-    public void setFotoUrl(String fotoUrl) {
-        this.fotoUrl = fotoUrl;
+    public void setAperturaFoto(String foto) {
+        if (foto != null && !foto.isEmpty()) {
+            this.fotoUrl = foto;
+        }
+    }
+
+    @PropertyName("apertura_recibida_foto_url")
+    public void setFotoUrlAlt(String fotoUrl) {
+        if (fotoUrl != null && !fotoUrl.isEmpty()) {
+            this.fotoUrl = fotoUrl;
+        }
+    }
+
+    @PropertyName("foto")
+    public void setFoto(String foto) {
+        if (foto != null && !foto.isEmpty()) {
+            this.fotoUrl = foto;
+        }
+    }
+
+    @PropertyName("url")
+    public void setUrl(String url) {
+        if (url != null && !url.isEmpty()) {
+            this.fotoUrl = url;
+        }
+    }
+
+    @PropertyName("imagen")
+    public void setImagen(String imagen) {
+        if (imagen != null && !imagen.isEmpty()) {
+            this.fotoUrl = imagen;
+        }
+    }
+
+    @PropertyName("foto_url")
+    public void setFotoUrlField(String fotoUrl) {
+        if (fotoUrl != null && !fotoUrl.isEmpty()) {
+            this.fotoUrl = fotoUrl;
+        }
     }
 
     @PropertyName("apertura_luminosidad")
