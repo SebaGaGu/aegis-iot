@@ -1,19 +1,284 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:background="@color/aegis_fondo"
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Hello World!"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <!-- ================================= -->
+    <!-- CONTENIDO PRINCIPAL DE INICIO -->
+    <!-- ================================= -->
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- ================================= -->
+            <!-- CABECERA DECORATIVA DE AEGIS -->
+            <!-- ================================= -->
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="140dp">
+
+                <!-- Fondo del avion y torre de control -->
+                <ImageView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:src="@drawable/fondo_cabecera"
+                    android:scaleType="fitXY"
+                    android:importantForAccessibility="no" />
+
+                <!-- Logotipo de AEGIS -->
+                <ImageView
+                    android:layout_width="80dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="16dp"
+                    android:src="@drawable/logo_aegis"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Logo AEGIS" />
+
+                <!-- Menu de tres puntitos -->
+                <TextView
+                    android:id="@+id/btnMasOpciones"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="top|end"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="12dp"
+                    android:gravity="center"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:text="⋮"
+                    android:textColor="#17324D"
+                    android:textSize="28sp"
+                    android:contentDescription="Más opciones"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+            </FrameLayout>
+
+            <!-- ================================= -->
+            <!-- CONTENIDO DE INICIO -->
+            <!-- ================================= -->
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="24dp">
+
+                <!-- TITULO DE LA PANTALLA -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Inicio"
+                    android:textColor="#17324D"
+                    android:textSize="27sp"
+                    android:textStyle="bold" />
+
+                <!-- SALUDO DEL USUARIO -->
+
+                <TextView
+                    android:id="@+id/tvSaludo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="24dp"
+                    android:text="Bienvenido a AEGIS"
+                    android:textColor="#526777"
+                    android:textSize="15sp" />
+
+                <!-- ================================= -->
+                <!-- SECCION MIS MALETAS -->
+                <!-- ================================= -->
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:layout_marginBottom="12dp">
+
+                    <!-- Titulo de la lista -->
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Mis maletas"
+                        android:textColor="#17324D"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <!-- Actualizar todas las maletas -->
+                    <Button
+                        android:id="@+id/btnActualizarInicio"
+                        android:layout_width="wrap_content"
+                        android:layout_height="44dp"
+                        android:text="Actualizar"
+                        android:textAllCaps="false"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:backgroundTint="#236B97" />
+
+                </LinearLayout>
+
+                <!-- ================================= -->
+                <!-- RECYCLERVIEW DE MALETAS -->
+                <!-- ================================= -->
+
+                <!-- Cada tarjeta se creara utilizando
+                     item_maleta_inicio.xml -->
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvMaletasInicio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    android:clipToPadding="false"
+                    android:overScrollMode="never" />
+
+                <!-- Mensaje cuando no hay maletas -->
+                <TextView
+                    android:id="@+id/tvSinMaletasInicio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:text="No tienes ninguna maleta asociada."
+                    android:textColor="#526777"
+                    android:textSize="14sp"
+                    android:visibility="gone" />
+
+                <!-- Estado de la consulta a Firestore -->
+                <TextView
+                    android:id="@+id/tvMensajeInicio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:text="Consultando maletas..."
+                    android:textColor="#526777"
+                    android:textSize="12sp" />
+
+                <!-- ================================= -->
+                <!-- VINCULAR NUEVA MALETA -->
+                <!-- ================================= -->
+
+                <!-- Mantengo este boton porque no forma
+                     parte de los antiguos accesos rapidos -->
+
+                <Button
+                    android:id="@+id/btnVincularMaleta"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="18dp"
+                    android:backgroundTint="#236B97"
+                    android:drawableStart="@drawable/ic_vincular"
+                    android:drawablePadding="8dp"
+                    android:text="Vincular maleta"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF"
+                    android:textSize="16sp" />
+
+                <!-- ================================= -->
+                <!-- EVENTOS RECIENTES -->
+                <!-- ================================= -->
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="30dp"
+                    android:layout_marginBottom="12dp"
+                    android:text="Eventos recientes"
+                    android:textColor="#17324D"
+                    android:textSize="21sp"
+                    android:textStyle="bold" />
+
+                <!-- Tarjeta de eventos -->
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="#FFFFFF"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="2dp"
+                    app:strokeColor="#E0EAF0"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:minHeight="125dp"
+                        android:gravity="center"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <!-- Icono de eventos -->
+                        <ImageView
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:src="@drawable/ic_calendario"
+                            android:contentDescription="Eventos recientes" />
+
+                        <!-- Mensaje de eventos -->
+                        <TextView
+                            android:id="@+id/tvEventosRecientes"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center"
+                            android:text="Resumen de eventos pendiente de integración"
+                            android:textColor="#526777"
+                            android:textSize="13sp" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+            </LinearLayout>
+
+            <!-- ================================= -->
+            <!-- DECORACION INFERIOR DE AEGIS -->
+            <!-- ================================= -->
+
+            <!-- Ondas verdes y azules -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="95dp"
+                android:src="@drawable/fondo_inferior"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <!-- ================================= -->
+    <!-- BARRA GLOBAL DE NAVEGACION -->
+    <!-- ================================= -->
+
+    <!-- Siempre permanece visible abajo -->
+    <include
+        android:id="@+id/barraNavegacion"
+        layout="@layout/barra_navegacion"
+        android:layout_width="match_parent"
+        android:layout_height="72dp" />
+
+</LinearLayout>

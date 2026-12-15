@@ -355,10 +355,11 @@ public class LoginActivity extends AppCompatActivity {
                 Toast.LENGTH_SHORT
         ).show();
 
-        // Abro la pantalla de mi cuenta
+        // Abro la pantalla principal de AEGIS
+        // después de iniciar sesión correctamente
         Intent intent = new Intent(
                 LoginActivity.this,
-                CuentaActivity.class
+                MainActivity.class
         );
 
         startActivity(intent);

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:orientation="vertical">
+
+    <!-- ================================= -->
+    <!-- TARJETA INDIVIDUAL DE UNA MALETA -->
+    <!-- ================================= -->
+
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="2dp"
+        app:strokeColor="#E0EAF0"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="16dp">
+
+            <!-- Icono de la maleta -->
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="64dp"
+                android:src="@drawable/maleta_verde"
+                android:scaleType="fitCenter"
+                android:contentDescription="Maleta AEGIS" />
+
+            <!-- Datos de esta maleta -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:orientation="vertical">
+
+                <!-- Nombre obtenido de Firestore -->
+                <TextView
+                    android:id="@+id/tvNombreMaletaItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Nombre de la maleta"
+                    android:textColor="#17324D"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <!-- Estado de conexion -->
+                <TextView
+                    android:id="@+id/tvEstadoMaletaItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Estado de conexión"
+                    android:textColor="#526777"
+                    android:textSize="13sp" />
+
+                <!-- Estado de vigilancia -->
+                <TextView
+                    android:id="@+id/tvVigilanciaMaletaItem"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Estado de vigilancia"
+                    android:textColor="#526777"
+                    android:textSize="12sp" />
+
+            </LinearLayout>
+
+            <!-- Indicador de acceso -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="›"
+                android:textColor="#236B97"
+                android:textSize="30sp" />
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+</LinearLayout>
