@@ -1,7 +1,7 @@
-
 package com.example.aegis;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
@@ -11,13 +11,23 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class RegistroActivity extends AppCompatActivity {
+
+    private static final String TAG = "RegistroActivity";
 
     private EditText etCorreo, etContrasena, etRepetir;
     private Button btnCrearCuenta;
     private TextView tvIrLogin;
+
     private FirebaseAuth auth;
+    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -31,8 +41,9 @@ public class RegistroActivity extends AppCompatActivity {
         btnCrearCuenta = findViewById(R.id.btnCrearCuenta);
         tvIrLogin = findViewById(R.id.tvIrLogin);
 
-        // Inicializamos Firebase Authentication
+        // Inicializamos Firebase Authentication y Firestore
         auth = FirebaseAuth.getInstance();
+        db = FirebaseFirestore.getInstance();
 
         // Boton para crear una nueva cuenta
         btnCrearCuenta.setOnClickListener(v -> crearCuenta());
@@ -71,8 +82,7 @@ public class RegistroActivity extends AppCompatActivity {
 
         // Firebase requiere al menos 6 caracteres
         if (contrasena.length() < 6) {
-            etContrasena.setError(
-                    "La contraseña debe tener al menos 6 caracteres");
+            etContrasena.setError("La contraseña debe tener al menos 6 caracteres");
             etContrasena.requestFocus();
             return;
         }
@@ -90,27 +100,54 @@ public class RegistroActivity extends AppCompatActivity {
         // Creamos el usuario en Firebase Authentication
         auth.createUserWithEmailAndPassword(correo, contrasena)
                 .addOnCompleteListener(this, task -> {
+                    if (task.isSuccessful() && auth.getCurrentUser() != null) {
+                        FirebaseUser firebaseUser = auth.getCurrentUser();
+                        String uid = firebaseUser.getUid();
 
-                    btnCrearCuenta.setEnabled(true);
+                        // Extraer el nombre de usuario a partir del correo (ej. "test@test.com" -> "test")
+                        String nombre = correo.contains("@") ? correo.split("@")[0] : correo;
 
-                    if (task.isSuccessful()) {
+                        // Actualizar el perfil del usuario en FirebaseAuth con su nombre
+                        UserProfileChangeRequest profileUpdates = new UserProfileChangeRequest.Builder()
+                                .setDisplayName(nombre)
+                                .build();
+                        firebaseUser.updateProfile(profileUpdates);
 
-                        Toast.makeText(this,
-                                "Cuenta creada correctamente",
-                                Toast.LENGTH_SHORT).show();
+                        // Crear documento del usuario en Firestore: Usuarios / {UUID}
+                        // Campos exactos según consola de Firebase: correo, nombre
+                        Map<String, Object> datosUsuario = new HashMap<>();
+                        datosUsuario.put("correo", correo);
+                        datosUsuario.put("nombre", nombre);
 
-                        // Firebase inicia sesion al registrar.
-                        // La cerramos para volver al login.
-                        auth.signOut();
-
-                        // Regresamos a LoginActivity
-                        finish();
+                        db.collection("Usuarios")
+                                .document(uid)
+                                .set(datosUsuario)
+                                .addOnSuccessListener(aVoid -> {
+                                    // Inicializar la subcolección "Maletas" para que exista en la consola de Firebase
+                                    db.collection("Usuarios")
+                                            .document(uid)
+                                            .collection("Maletas")
+                                            .document("maletaPrueba")
+                                            .set(new HashMap<>())
+                                            .addOnCompleteListener(taskSub -> {
+                                                btnCrearCuenta.setEnabled(true);
+                                                Toast.makeText(RegistroActivity.this, "Cuenta creada correctamente", Toast.LENGTH_SHORT).show();
+                                                auth.signOut();
+                                                finish();
+                                            });
+                                })
+                                .addOnFailureListener(e -> {
+                                    btnCrearCuenta.setEnabled(true);
+                                    Log.e(TAG, "Error al guardar el usuario en Firestore", e);
+                                    Toast.makeText(RegistroActivity.this, "Error al registrar en la base de datos: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                                    auth.signOut();
+                                    finish();
+                                });
 
                     } else {
-
-                        Toast.makeText(this,
-                                "No se pudo crear la cuenta. " +
-                                        "Comprueba los datos o si ya existe.",
+                        btnCrearCuenta.setEnabled(true);
+                        Toast.makeText(RegistroActivity.this,
+                                "No se pudo crear la cuenta. Comprueba los datos o si ya existe.",
                                 Toast.LENGTH_LONG).show();
                     }
                 });
