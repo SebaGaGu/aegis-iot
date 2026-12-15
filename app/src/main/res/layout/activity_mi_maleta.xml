@@ -255,6 +255,30 @@
                 android:textColor="#FFFFFF"
                 android:textSize="16sp" />
 
+            <!-- BOTON ELIMINAR MALETA -->
+            <Button
+                android:id="@+id/btnEliminarMaleta"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#BD4A43"
+                android:text="Eliminar Maleta"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
+            <!-- BOTON ELIMINAR MALETA E HISTORIAL -->
+            <Button
+                android:id="@+id/btnEliminarMaletaHistorial"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="12dp"
+                android:backgroundTint="#8B0000"
+                android:text="Eliminar maleta e Historial"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp" />
+
             <!-- MENSAJES DE FIRESTORE -->
 
             <TextView

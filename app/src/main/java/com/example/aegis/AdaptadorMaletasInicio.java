@@ -113,7 +113,7 @@ public class AdaptadorMaletasInicio extends
         } else if (conectada) {
 
             holder.tvEstado.setText(
-                    "Conectada (según Firestore)"
+                    "Conectada"
             );
 
             holder.tvEstado.setTextColor(
@@ -214,9 +214,13 @@ public class AdaptadorMaletasInicio extends
         // Limpio los datos anteriores
         maletas.clear();
 
-        // Guardo las maletas obtenidas de Firestore
+        // Guardo las maletas obtenidas de Firestore (excluyendo maletaPrueba)
         if (nuevasMaletas != null) {
-            maletas.addAll(nuevasMaletas);
+            for (DocumentSnapshot doc : nuevasMaletas) {
+                if (doc != null && !"maletaPrueba".equals(doc.getId())) {
+                    maletas.add(doc);
+                }
+            }
         }
 
         // Aviso al RecyclerView de que los

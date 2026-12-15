@@ -2,10 +2,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permisos para conectarnos a Firebase y Google Maps / Ubicación -->
+    <!-- Permisos para conectarnos a Firebase, Google Maps / Ubicación y Notificaciones -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".deteccion_golpes.AplicacionRecyclerView"
@@ -22,6 +25,12 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyDkTxUmuo1BXflBBqtj0_oK2y17J2xTR0E" />
+
+        <!-- Servicio en segundo plano para notificaciones de seguridad -->
+        <service
+            android:name=".ServicioNotificacionAegis"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Pantalla principal que se abre luego del login -->
         <activity

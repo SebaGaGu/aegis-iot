@@ -38,6 +38,7 @@ public class MiMaletaActivity extends AppCompatActivity {
 
     private Button btnActualizarMaleta;
     private Button btnVerHistorialGolpes;
+    private Button btnEliminarMaleta;
 
     // Firebase Authentication y Firestore
     private FirebaseAuth auth;
@@ -63,10 +64,6 @@ public class MiMaletaActivity extends AppCompatActivity {
         // RECIBIR LA MALETA SELECCIONADA EN INICIO
         // ========================================
 
-        // Cuando pulso una tarjeta del RecyclerView,
-        // Inicio me envia el ID de esa maleta.
-        // Lo guardo para consultar sus datos.
-
         idMaletaSeleccionada = getIntent().getStringExtra(
                 "idMaletaSeleccionada"
         );
@@ -75,15 +72,11 @@ public class MiMaletaActivity extends AppCompatActivity {
         // BARRA GLOBAL DE NAVEGACION DE AEGIS
         // ========================================
 
-        // Utilizo la misma barra que ya tenemos
-        // en Inicio, desarrollada durante la T17.
-        // Marco Mi maleta como pantalla seleccionada.
         NavegacionAEGIS.configurar(
                 this,
                 findViewById(R.id.barraNavegacion),
                 NavegacionAEGIS.MI_MALETA
         );
-
 
         // Relaciono los elementos con el XML
         tvNombreMaleta = findViewById(R.id.tvNombreMaleta);
@@ -99,13 +92,14 @@ public class MiMaletaActivity extends AppCompatActivity {
 
         btnActualizarMaleta = findViewById(R.id.btnActualizarMaleta);
         btnVerHistorialGolpes = findViewById(R.id.btnVerHistorialGolpes);
+        btnEliminarMaleta = findViewById(R.id.btnEliminarMaleta);
+        Button btnEliminarMaletaHistorial = findViewById(R.id.btnEliminarMaletaHistorial);
 
         // Inicializo Firebase
         auth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
         // Dejo el interruptor en modo solo lectura
-        // porque aun no controlamos la vigilancia fisica
         switchVigilancia.setEnabled(false);
 
         // Boton para consultar de nuevo los datos
@@ -113,6 +107,16 @@ public class MiMaletaActivity extends AppCompatActivity {
 
         // Boton para abrir el historial de golpes
         btnVerHistorialGolpes.setOnClickListener(v -> abrirHistorialGolpes());
+
+        // Boton para eliminar la maleta
+        if (btnEliminarMaleta != null) {
+            btnEliminarMaleta.setOnClickListener(v -> confirmarEliminacionMaleta());
+        }
+
+        // Boton para eliminar la maleta e historial
+        if (btnEliminarMaletaHistorial != null) {
+            btnEliminarMaletaHistorial.setOnClickListener(v -> confirmarEliminacionMaletaHistorial());
+        }
 
         // Cargo la informacion al entrar en la pantalla
         cargarMaletas();
@@ -126,7 +130,6 @@ public class MiMaletaActivity extends AppCompatActivity {
 
         FirebaseUser usuario = auth.getCurrentUser();
 
-        // Compruebo si el usuario ha iniciado sesion
         if (usuario == null) {
 
             Toast.makeText(
@@ -150,8 +153,8 @@ public class MiMaletaActivity extends AppCompatActivity {
             return;
         }
 
-        // Muestro que los datos se estan consultando
         btnActualizarMaleta.setEnabled(false);
+        if (btnEliminarMaleta != null) btnEliminarMaleta.setEnabled(false);
 
         tvEstadoMaleta.setText("Consultando...");
         tvEstadoMaleta.setTextColor(COLOR_GRIS);
@@ -169,7 +172,6 @@ public class MiMaletaActivity extends AppCompatActivity {
 
         switchVigilancia.setChecked(false);
 
-        // Consulto las maletas del usuario identificado
         db.collection("Usuarios")
                 .document(usuario.getUid())
                 .collection("Maletas")
@@ -181,8 +183,8 @@ public class MiMaletaActivity extends AppCompatActivity {
                     }
 
                     btnActualizarMaleta.setEnabled(true);
+                    if (btnEliminarMaleta != null) btnEliminarMaleta.setEnabled(true);
 
-                    // Compruebo si tiene alguna maleta
                     if (resultado.isEmpty()) {
 
                         idMaletaSeleccionada = null;
@@ -212,13 +214,11 @@ public class MiMaletaActivity extends AppCompatActivity {
                     List<DocumentSnapshot> maletas =
                             resultado.getDocuments();
 
-                    // Si tiene una sola maleta, muestro sus datos
                     if (maletas.size() == 1) {
                         mostrarDatosMaleta(maletas.get(0));
                         return;
                     }
 
-                    // Mantengo la maleta seleccionada anteriormente
                     if (idMaletaSeleccionada != null) {
 
                         for (DocumentSnapshot maleta : maletas) {
@@ -230,7 +230,6 @@ public class MiMaletaActivity extends AppCompatActivity {
                         }
                     }
 
-                    // Si tiene varias maletas, dejo elegir una
                     seleccionarMaleta(maletas);
 
                 })
@@ -241,6 +240,7 @@ public class MiMaletaActivity extends AppCompatActivity {
                     }
 
                     btnActualizarMaleta.setEnabled(true);
+                    if (btnEliminarMaleta != null) btnEliminarMaleta.setEnabled(true);
 
                     tvNombreMaleta.setText("Mi maleta AEGIS");
 
@@ -273,7 +273,6 @@ public class MiMaletaActivity extends AppCompatActivity {
 
         String[] opciones = new String[maletas.size()];
 
-        // Obtengo el nombre de cada maleta
         for (int i = 0; i < maletas.size(); i++) {
 
             String nombre = maletas.get(i).getString("nombre");
@@ -285,7 +284,6 @@ public class MiMaletaActivity extends AppCompatActivity {
             opciones[i] = nombre;
         }
 
-        // Muestro las maletas disponibles
         new AlertDialog.Builder(this)
                 .setTitle("Selecciona tu maleta")
                 .setItems(opciones, (dialog, posicion) -> {
@@ -320,10 +318,8 @@ public class MiMaletaActivity extends AppCompatActivity {
 
     private void mostrarDatosMaleta(DocumentSnapshot maleta) {
 
-        // Guardo el identificador de esta maleta
         idMaletaSeleccionada = maleta.getId();
 
-        // Obtengo el nombre guardado en Firestore
         String nombre = maleta.getString("nombre");
 
         if (nombre == null || nombre.trim().isEmpty()) {
@@ -332,13 +328,8 @@ public class MiMaletaActivity extends AppCompatActivity {
 
         tvNombreMaleta.setText(nombre);
 
-        // Obtengo los campos de conexion y vigilancia
         Boolean conectada = maleta.getBoolean("maleta_conectada");
         Boolean vigilancia = maleta.getBoolean("vigilancia_activada");
-
-        // ====================================
-        // ESTADO DE CONEXION
-        // ====================================
 
         if (conectada == null) {
 
@@ -347,7 +338,7 @@ public class MiMaletaActivity extends AppCompatActivity {
 
         } else if (conectada) {
 
-            tvEstadoMaleta.setText("Conectada (según Firestore)");
+            tvEstadoMaleta.setText("Conectada");
             tvEstadoMaleta.setTextColor(COLOR_VERDE);
 
         } else {
@@ -356,26 +347,18 @@ public class MiMaletaActivity extends AppCompatActivity {
             tvEstadoMaleta.setTextColor(COLOR_GRIS);
         }
 
-        // ====================================
-        // ESTADO DE VIGILANCIA Y ALERTAS
-        // ====================================
-
         if (vigilancia == null) {
 
-            // El campo no existe o no tiene valor
             tvEstadoVigilancia.setText("Estado no definido");
             switchVigilancia.setChecked(false);
 
             tvEstadoAlertas.setText("Estado desconocido");
             tvEstadoAlertas.setTextColor(COLOR_GRIS);
 
-            tvDetalleAlertas.setText(
-                    "No hay información de vigilancia en Firestore."
-            );
+            tvDetalleAlertas.setText("");
 
         } else if (vigilancia) {
 
-            // La vigilancia figura como activada
             tvEstadoVigilancia.setText(
                     "Vigilancia activada en la configuración"
             );
@@ -384,36 +367,124 @@ public class MiMaletaActivity extends AppCompatActivity {
             tvEstadoAlertas.setText("Vigilancia activada");
             tvEstadoAlertas.setTextColor(COLOR_VERDE);
 
-            tvDetalleAlertas.setText(
-                    "La vigilancia está marcada como activada "
-                            + "en Firestore. Esto no confirma que "
-                            + "la maleta esté enviando avisos ahora mismo."
-            );
+            tvDetalleAlertas.setText("");
 
         } else {
 
-            // La vigilancia figura como desactivada
             tvEstadoVigilancia.setText("Vigilancia desactivada");
             switchVigilancia.setChecked(false);
 
             tvEstadoAlertas.setText("Vigilancia desactivada");
             tvEstadoAlertas.setTextColor(COLOR_ROJO);
 
-            tvDetalleAlertas.setText(
-                    "La vigilancia está desactivada en la "
-                            + "configuración guardada de esta maleta."
-            );
+            tvDetalleAlertas.setText("");
         }
 
-        // El interruptor solamente muestra el estado
         switchVigilancia.setEnabled(false);
 
-        // Informo de que son datos guardados en Firebase
-        tvMensajeMaleta.setText(
-                "Datos obtenidos de Firestore. "
-                        + "La conexión física aún no se comprueba desde esta pantalla."
-        );
-        tvMensajeMaleta.setTextColor(COLOR_GRIS);
+        tvMensajeMaleta.setText("");
+    }
+
+    // ========================================
+    // ELIMINAR MALETA
+    // ========================================
+
+    private void confirmarEliminacionMaleta() {
+        if (idMaletaSeleccionada == null || idMaletaSeleccionada.isEmpty()) {
+            Toast.makeText(this, "No hay ninguna maleta seleccionada para eliminar", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Eliminar Maleta")
+                .setMessage("¿Estás seguro de que deseas eliminar esta maleta?")
+                .setPositiveButton("Eliminar", (dialog, which) -> ejecutarEliminacionMaleta())
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void ejecutarEliminacionMaleta() {
+        FirebaseUser usuario = auth.getCurrentUser();
+        if (usuario == null) return;
+
+        String uid = usuario.getUid();
+        String idMaleta = idMaletaSeleccionada;
+
+        if (btnEliminarMaleta != null) btnEliminarMaleta.setEnabled(false);
+
+        // 1. Remover el uuid del campo en la colección raíz "maletas"
+        db.collection("maletas").document(idMaleta)
+                .update("uuid", "")
+                .addOnSuccessListener(aVoid -> {
+                    // 2. Marcar la maleta como desconectada en la subcolección del usuario (SIN eliminar el documento)
+                    db.collection("Usuarios")
+                            .document(uid)
+                            .collection("Maletas")
+                            .document(idMaleta)
+                            .update("maleta_conectada", false)
+                            .addOnCompleteListener(task -> {
+                                if (btnEliminarMaleta != null) btnEliminarMaleta.setEnabled(true);
+                                Toast.makeText(MiMaletaActivity.this, "Maleta eliminada correctamente", Toast.LENGTH_SHORT).show();
+                                idMaletaSeleccionada = null;
+                                cargarMaletas();
+                            });
+                })
+                .addOnFailureListener(e -> {
+                    if (btnEliminarMaleta != null) btnEliminarMaleta.setEnabled(true);
+                    Toast.makeText(MiMaletaActivity.this, "Error al eliminar la maleta: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
+    }
+
+    // ========================================
+    // ELIMINAR MALETA E HISTORIAL
+    // ========================================
+
+    private void confirmarEliminacionMaletaHistorial() {
+        if (idMaletaSeleccionada == null || idMaletaSeleccionada.isEmpty()) {
+            Toast.makeText(this, "No hay ninguna maleta seleccionada para eliminar", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        new AlertDialog.Builder(this)
+                .setTitle("Eliminar maleta e Historial")
+                .setMessage("¿Estás seguro de que deseas eliminar la maleta y todo su historial de tu cuenta?")
+                .setPositiveButton("Eliminar", (dialog, which) -> ejecutarEliminacionMaletaHistorial())
+                .setNegativeButton("Cancelar", null)
+                .show();
+    }
+
+    private void ejecutarEliminacionMaletaHistorial() {
+        FirebaseUser usuario = auth.getCurrentUser();
+        if (usuario == null) return;
+
+        String uid = usuario.getUid();
+        String idMaleta = idMaletaSeleccionada;
+
+        Button btnEliminarMaletaHistorial = findViewById(R.id.btnEliminarMaletaHistorial);
+        if (btnEliminarMaletaHistorial != null) btnEliminarMaletaHistorial.setEnabled(false);
+
+        // 1. Remover el uuid del campo en la colección raíz "maletas"
+        db.collection("maletas").document(idMaleta)
+                .update("uuid", "")
+                .addOnSuccessListener(aVoid -> {
+                    // 2. Borrar completamente el documento de la maleta y su historial en Usuarios/{uid}/Maletas/{idMaleta}
+                    db.collection("Usuarios")
+                            .document(uid)
+                            .collection("Maletas")
+                            .document(idMaleta)
+                            .delete()
+                            .addOnCompleteListener(task -> {
+                                if (btnEliminarMaletaHistorial != null) btnEliminarMaletaHistorial.setEnabled(true);
+                                Toast.makeText(MiMaletaActivity.this, "Maleta e historial eliminados correctamente", Toast.LENGTH_SHORT).show();
+                                idMaletaSeleccionada = null;
+                                cargarMaletas();
+                            });
+                })
+                .addOnFailureListener(e -> {
+                    Button btnHistorial = findViewById(R.id.btnEliminarMaletaHistorial);
+                    if (btnHistorial != null) btnHistorial.setEnabled(true);
+                    Toast.makeText(MiMaletaActivity.this, "Error al eliminar la maleta: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                });
     }
 
     // ========================================
@@ -421,13 +492,10 @@ public class MiMaletaActivity extends AppCompatActivity {
     // ========================================
 
     private void abrirHistorialGolpes() {
-
-        // Reutilizo la pantalla de golpes que ya existe
         Intent intent = new Intent(
                 MiMaletaActivity.this,
                 Deteccion_golpes.class
         );
-
         startActivity(intent);
     }
 }
