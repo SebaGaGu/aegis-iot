@@ -1,6 +1,10 @@
 package com.example.aegis.deteccion_golpes;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -15,8 +19,14 @@ import com.google.android.gms.maps.SupportMapFragment;
 import com.google.android.gms.maps.model.LatLng;
 import com.google.android.gms.maps.model.MarkerOptions;
 
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.concurrent.Executors;
+
 public class Maps extends AppCompatActivity implements OnMapReadyCallback {
 
+    private static final String TAG = "MapsActivity";
     private double latitud = 0.0;
     private double longitud = 0.0;
 
@@ -32,6 +42,10 @@ public class Maps extends AppCompatActivity implements OnMapReadyCallback {
         TextView tvHora = findViewById(R.id.hora);
         TextView tvDescripcion = findViewById(R.id.tvDescripcionDetalle);
 
+        TextView tvTituloFotoApertura = findViewById(R.id.tvTituloFotoApertura);
+        View cardFotoApertura = findViewById(R.id.cardFotoApertura);
+        ImageView ivFotoApertura = findViewById(R.id.ivFotoApertura);
+
         findViewById(R.id.btnCerrarDetalle).setOnClickListener(v -> finish());
 
         if (btnVolver != null) {
@@ -43,6 +57,7 @@ public class Maps extends AppCompatActivity implements OnMapReadyCallback {
             String titulo = getIntent().getStringExtra("titulo");
             String fecha = getIntent().getStringExtra("fecha");
             String hora = getIntent().getStringExtra("hora");
+            String fotoUrl = getIntent().getStringExtra("fotoUrl");
             double fuerza = getIntent().getDoubleExtra("fuerza", 0.0);
             double luminosidad = getIntent().getDoubleExtra("luminosidad", 0.0);
             latitud = getIntent().getDoubleExtra("latitud", 0.0);
@@ -76,6 +91,16 @@ public class Maps extends AppCompatActivity implements OnMapReadyCallback {
                     }
                 }
             }
+
+            // Si es una apertura y se tiene la URL de la foto en Firebase Storage
+            if (isApertura && fotoUrl != null && !fotoUrl.trim().isEmpty()) {
+                if (tvTituloFotoApertura != null) tvTituloFotoApertura.setVisibility(View.VISIBLE);
+                if (cardFotoApertura != null) cardFotoApertura.setVisibility(View.VISIBLE);
+                cargarFotoStorage(fotoUrl, ivFotoApertura, cardFotoApertura, tvTituloFotoApertura);
+            } else {
+                if (tvTituloFotoApertura != null) tvTituloFotoApertura.setVisibility(View.GONE);
+                if (cardFotoApertura != null) cardFotoApertura.setVisibility(View.GONE);
+            }
         }
 
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
@@ -83,6 +108,36 @@ public class Maps extends AppCompatActivity implements OnMapReadyCallback {
         if (mapFragment != null) {
             mapFragment.getMapAsync(this);
         }
+    }
+
+    private void cargarFotoStorage(String urlStr, ImageView imageView, View containerCard, TextView titleView) {
+        if (imageView == null) return;
+
+        Executors.newSingleThreadExecutor().execute(() -> {
+            try {
+                URL url = new URL(urlStr);
+                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+                connection.setDoInput(true);
+                connection.connect();
+                InputStream input = connection.getInputStream();
+                Bitmap bitmap = BitmapFactory.decodeStream(input);
+
+                imageView.post(() -> {
+                    if (bitmap != null) {
+                        imageView.setImageBitmap(bitmap);
+                    } else {
+                        if (containerCard != null) containerCard.setVisibility(View.GONE);
+                        if (titleView != null) titleView.setVisibility(View.GONE);
+                    }
+                });
+            } catch (Exception e) {
+                Log.e(TAG, "Error al cargar la foto de apertura desde Storage", e);
+                imageView.post(() -> {
+                    if (containerCard != null) containerCard.setVisibility(View.GONE);
+                    if (titleView != null) titleView.setVisibility(View.GONE);
+                });
+            }
+        });
     }
 
     @Override
