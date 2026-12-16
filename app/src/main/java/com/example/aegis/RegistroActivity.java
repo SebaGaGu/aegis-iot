@@ -11,6 +11,8 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import android.util.Log;
+import com.google.firebase.auth.FirebaseUser;
 
 public class RegistroActivity extends AppCompatActivity {
 
@@ -91,27 +93,65 @@ public class RegistroActivity extends AppCompatActivity {
         auth.createUserWithEmailAndPassword(correo, contrasena)
                 .addOnCompleteListener(this, task -> {
 
-                    btnCrearCuenta.setEnabled(true);
-
                     if (task.isSuccessful()) {
 
-                        Toast.makeText(this,
-                                "Cuenta creada correctamente",
-                                Toast.LENGTH_SHORT).show();
+                        FirebaseUser usuario = auth.getCurrentUser();
 
-                        // Firebase inicia sesion al registrar.
-                        // La cerramos para volver al login.
-                        auth.signOut();
+                        if (usuario == null) {
+                            btnCrearCuenta.setEnabled(true);
+                            return;
+                        }
 
-                        // Regresamos a LoginActivity
-                        finish();
+                        // Creamos su perfil en Firestore
+                        GestionUsuarioFirestore.asegurarPerfil(usuario)
+                                .addOnCompleteListener(resultado -> {
+
+                                    // Cerramos la sesion despues de guardar
+                                    auth.signOut();
+
+                                    if (isFinishing() || isDestroyed()) {
+                                        return;
+                                    }
+
+                                    btnCrearCuenta.setEnabled(true);
+
+                                    if (resultado.isSuccessful()) {
+
+                                        Toast.makeText(
+                                                this,
+                                                "Cuenta creada correctamente",
+                                                Toast.LENGTH_SHORT
+                                        ).show();
+
+                                    } else {
+
+                                        Log.e(
+                                                "AEGIS_FIRESTORE",
+                                                "Error al crear el perfil",
+                                                resultado.getException()
+                                        );
+
+                                        Toast.makeText(
+                                                this,
+                                                "Cuenta creada, pero no se ha podido guardar el perfil.",
+                                                Toast.LENGTH_LONG
+                                        ).show();
+                                    }
+
+                                    // Regresamos a LoginActivity
+                                    finish();
+                                });
 
                     } else {
 
-                        Toast.makeText(this,
-                                "No se pudo crear la cuenta. " +
-                                        "Comprueba los datos o si ya existe.",
-                                Toast.LENGTH_LONG).show();
+                        btnCrearCuenta.setEnabled(true);
+
+                        Toast.makeText(
+                                this,
+                                "No se pudo crear la cuenta. "
+                                        + "Comprueba los datos o si ya existe.",
+                                Toast.LENGTH_LONG
+                        ).show();
                     }
                 });
     }

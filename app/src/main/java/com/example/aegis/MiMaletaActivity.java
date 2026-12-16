@@ -16,6 +16,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FieldPath;
 
 import java.util.List;
 
@@ -170,9 +171,14 @@ public class MiMaletaActivity extends AppCompatActivity {
         switchVigilancia.setChecked(false);
 
         // Consulto las maletas del usuario identificado
+        // Consulto las maletas del usuario identificado
         db.collection("Usuarios")
                 .document(usuario.getUid())
                 .collection("Maletas")
+                .whereNotEqualTo(
+                        FieldPath.documentId(),
+                        GestionUsuarioFirestore.DOCUMENTO_INICIAL
+                )
                 .get()
                 .addOnSuccessListener(resultado -> {
 

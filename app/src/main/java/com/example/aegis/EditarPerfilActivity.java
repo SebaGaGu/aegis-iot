@@ -17,6 +17,9 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
+import com.google.firebase.firestore.FirebaseFirestore;
+
+import android.util.Log;
 
 public class EditarPerfilActivity extends AppCompatActivity {
 
@@ -160,13 +163,56 @@ public class EditarPerfilActivity extends AppCompatActivity {
 
         // Actualizo el perfil en Firebase Authentication
         usuario.updateProfile(cambios)
-                .addOnCompleteListener(this, task -> {
+                .addOnCompleteListener(task -> {
+
+                    if (task.isSuccessful()) {
+
+                        // Actualizo tambien el nombre en Firestore
+                        actualizarNombreFirestore(usuario, nombre);
+
+                    } else {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+
+                        cambiarEstadoGuardado(false);
+
+                        tvErrorEditarPerfil.setText(
+                                "No se han podido guardar los cambios. Inténtalo de nuevo."
+                        );
+
+                        tvErrorEditarPerfil.setVisibility(View.VISIBLE);
+                    }
+                });
+    }
+
+    // ========================================
+    // ACTUALIZAR NOMBRE EN FIRESTORE
+    // ========================================
+
+    private void actualizarNombreFirestore(
+            FirebaseUser usuario,
+            String nombre
+    ) {
+
+        FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+        // Accedo al documento del usuario mediante su UID
+        db.collection("Usuarios")
+                .document(usuario.getUid())
+                .update("nombre", nombre)
+                .addOnCompleteListener(task -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
 
                     cambiarEstadoGuardado(false);
 
-                    // Compruebo si se ha guardado correctamente
                     if (task.isSuccessful()) {
 
+                        // Los cambios se han guardado en ambos servicios
                         Toast.makeText(
                                 this,
                                 "Cambios guardados correctamente",
@@ -177,9 +223,13 @@ public class EditarPerfilActivity extends AppCompatActivity {
                         finish();
 
                     } else {
+                        Log.e("AEGIS_FIRESTORE", "Error al actualizar nombre", task.getException());
 
+                        // Authentication se ha actualizado,
+                        // pero Firestore ha fallado
                         tvErrorEditarPerfil.setText(
-                                "No se han podido guardar los cambios. Inténtalo de nuevo."
+                                "El nombre se ha actualizado en Authentication, "
+                                        + "pero no en Firestore. Inténtalo de nuevo."
                         );
 
                         tvErrorEditarPerfil.setVisibility(View.VISIBLE);
