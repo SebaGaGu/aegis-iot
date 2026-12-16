@@ -25,31 +25,52 @@ import java.util.List;
 
 public class ServicioNotificacionAegis extends Service {
 
-    private static final String TAG = "AegisNotificationService";
-    private static final String CHANNEL_ID = "aegis_security_channel";
+    private static final String ETIQUETA = "ServicioNotificacionAegis";
+    private static final String ID_CANAL = "canal_seguridad_aegis";
 
-    public static boolean isRunning = false;
+    public static boolean estaEjecutandose = false;
 
-    private FirebaseFirestore db;
-    private FirebaseAuth auth;
-    private final List<ListenerRegistration> listeners = new ArrayList<>();
-    private boolean isInitialLoadGolpes = true;
-    private boolean isInitialLoadAperturas = true;
+    private FirebaseFirestore baseDatos;
+    private FirebaseAuth autenticacion;
+    private FirebaseAuth.AuthStateListener escuchadorAutenticacion;
+    private final List<ListenerRegistration> escuchadores = new ArrayList<>();
+
+    private boolean estaEscuchando = false;
+    private String uidEscuchandoActual = null;
 
     @Override
     public void onCreate() {
         super.onCreate();
-        isRunning = true;
+        estaEjecutandose = true;
         crearCanalNotificacion();
 
-        db = FirebaseFirestore.getInstance();
-        auth = FirebaseAuth.getInstance();
-        iniciarEscuchaAlertasFirebase();
+        try {
+            baseDatos = FirebaseFirestore.getInstance();
+            autenticacion = FirebaseAuth.getInstance();
+
+            // Escuchador de cambios en el estado de autenticación
+            escuchadorAutenticacion = firebaseAuth -> {
+                FirebaseUser usuario = firebaseAuth.getCurrentUser();
+                if (usuario != null) {
+                    iniciarEscuchaAlertasFirebase(usuario.getUid());
+                } else {
+                    detenerEscuchas();
+                    stopSelf();
+                }
+            };
+            autenticacion.addAuthStateListener(escuchadorAutenticacion);
+        } catch (Exception e) {
+            Log.e(ETIQUETA, "Error en onCreate del servicio", e);
+        }
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        isRunning = true;
+        estaEjecutandose = true;
+        FirebaseUser usuario = autenticacion != null ? autenticacion.getCurrentUser() : null;
+        if (usuario != null) {
+            iniciarEscuchaAlertasFirebase(usuario.getUid());
+        }
         return START_STICKY;
     }
 
@@ -62,186 +83,260 @@ public class ServicioNotificacionAegis extends Service {
     @Override
     public void onTaskRemoved(Intent rootIntent) {
         super.onTaskRemoved(rootIntent);
-        isRunning = false;
-        Intent restartServiceIntent = new Intent(getApplicationContext(), this.getClass());
-        restartServiceIntent.setPackage(getPackageName());
-        getApplicationContext().startService(restartServiceIntent);
+        estaEjecutandose = false;
+        try {
+            Intent intencionReiniciarServicio = new Intent(getApplicationContext(), this.getClass());
+            intencionReiniciarServicio.setPackage(getPackageName());
+            getApplicationContext().startService(intencionReiniciarServicio);
+        } catch (Exception e) {
+            Log.e(ETIQUETA, "Error al reiniciar servicio en onTaskRemoved", e);
+        }
     }
 
     private void crearCanalNotificacion() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            CharSequence name = "AEGIS Alertas de Seguridad";
-            String description = "Notificaciones en segundo plano para golpes y aperturas de maletas";
-            int importance = NotificationManager.IMPORTANCE_HIGH;
-            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, name, importance);
-            channel.setDescription(description);
+            CharSequence nombre = "AEGIS Alertas de Seguridad";
+            String descripcion = "Notificaciones en segundo plano para golpes y aperturas de maletas";
+            int importancia = NotificationManager.IMPORTANCE_HIGH;
+            NotificationChannel canal = new NotificationChannel(ID_CANAL, nombre, importancia);
+            canal.setDescription(descripcion);
 
-            NotificationManager notificationManager = getSystemService(NotificationManager.class);
-            if (notificationManager != null) {
-                notificationManager.createNotificationChannel(channel);
+            NotificationManager administradorNotificaciones = getSystemService(NotificationManager.class);
+            if (administradorNotificaciones != null) {
+                administradorNotificaciones.createNotificationChannel(canal);
             }
         }
     }
 
-    private void iniciarEscuchaAlertasFirebase() {
-        FirebaseUser usuario = auth.getCurrentUser();
-        if (usuario == null) {
+    private synchronized void detenerEscuchas() {
+        estaEscuchando = false;
+        uidEscuchandoActual = null;
+        List<ListenerRegistration> copiaEscuchadores = new ArrayList<>(escuchadores);
+        escuchadores.clear();
+        for (ListenerRegistration escuchador : copiaEscuchadores) {
+            if (escuchador != null) {
+                try {
+                    escuchador.remove();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    private synchronized void iniciarEscuchaAlertasFirebase(String uid) {
+        if (uid == null || uid.trim().isEmpty()) {
             return;
         }
 
-        String uid = usuario.getUid();
+        if (uid.equals(uidEscuchandoActual) && estaEscuchando && !escuchadores.isEmpty()) {
+            return;
+        }
 
-        db.collection("Usuarios")
-                .document(uid)
-                .collection("Maletas")
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    for (DocumentSnapshot maletaDoc : querySnapshot.getDocuments()) {
-                        String idMaleta = maletaDoc.getId();
+        detenerEscuchas();
+        uidEscuchandoActual = uid;
+        estaEscuchando = true;
 
-                        // Escuchar Historial_golpes
-                        ListenerRegistration listenerGolpes = db.collection("Usuarios")
-                                .document(uid)
-                                .collection("Maletas")
-                                .document(idMaleta)
-                                .collection("Sensores")
-                                .document("Sensor_Tilt")
-                                .collection("Historial_golpes")
-                                .addSnapshotListener((snapshots, error) -> {
-                                    if (error != null) {
-                                        Log.e(TAG, "Error escuchando golpes", error);
-                                        return;
-                                    }
+        try {
+            baseDatos.collection("Usuarios")
+                    .document(uid)
+                    .collection("Maletas")
+                    .get()
+                    .addOnSuccessListener(querySnapshot -> {
+                        if (querySnapshot == null || querySnapshot.isEmpty()) {
+                            return;
+                        }
+                        for (DocumentSnapshot maletaDoc : querySnapshot.getDocuments()) {
+                            String idMaleta = maletaDoc.getId();
 
-                                    if (isInitialLoadGolpes) {
-                                        isInitialLoadGolpes = false;
-                                        return;
-                                    }
+                            if ("maletaPrueba".equals(idMaleta)) {
+                                continue;
+                            }
 
-                                    if (snapshots != null) {
+                            // Escuchar Historial_golpes (Solo nuevos eventos futuros)
+                            final boolean[] esInicialGolpes = {true};
+                            ListenerRegistration escuchadorGolpes = baseDatos.collection("Usuarios")
+                                    .document(uid)
+                                    .collection("Maletas")
+                                    .document(idMaleta)
+                                    .collection("Sensores")
+                                    .document("Sensor_Tilt")
+                                    .collection("Historial_golpes")
+                                    .addSnapshotListener((snapshots, error) -> {
+                                        if (error != null || snapshots == null) {
+                                            if (error != null) Log.e(ETIQUETA, "Error escuchando golpes: " + error.getMessage());
+                                            return;
+                                        }
+
+                                        // Ignorar la carga inicial de datos antiguos ya existentes
+                                        if (esInicialGolpes[0]) {
+                                            esInicialGolpes[0] = false;
+                                            return;
+                                        }
+
                                         for (DocumentChange dc : snapshots.getDocumentChanges()) {
                                             if (dc.getType() == DocumentChange.Type.ADDED) {
-                                                DocumentSnapshot doc = dc.getDocument();
-                                                String fecha = doc.getString("golpe_recibido_fecha");
-                                                String hora = doc.getString("golpe_recibido_hora");
-                                                Double fuerza = doc.getDouble("fuerza_golpe_recibido");
-                                                Double lat = doc.getDouble("latitud");
-                                                Double lng = doc.getDouble("longitud");
+                                                try {
+                                                    DocumentSnapshot doc = dc.getDocument();
+                                                    String fecha = doc.getString("golpe_recibido_fecha");
+                                                    String hora = doc.getString("golpe_recibido_hora");
+                                                    double fuerza = parsearDoble(doc.get("fuerza_golpe_recibido"));
+                                                    double lat = parsearDoble(doc.get("latitud"));
+                                                    double lng = parsearDoble(doc.get("longitud"));
 
-                                                enviarNotificacion(
-                                                        "Golpe detectado",
-                                                        "La maleta ha sido golpeada",
-                                                        "GOLPE",
-                                                        "Golpe detectado",
-                                                        fecha,
-                                                        hora,
-                                                        fuerza != null ? fuerza : 0.0,
-                                                        0.0,
-                                                        "",
-                                                        lat != null ? lat : 0.0,
-                                                        lng != null ? lng : 0.0
-                                                );
+                                                    if (esEventoValido(fecha, fuerza, 0.0)) {
+                                                        enviarNotificacion(
+                                                                "Golpe detectado",
+                                                                "La maleta ha sido golpeada",
+                                                                "GOLPE",
+                                                                "Golpe detectado",
+                                                                fecha,
+                                                                hora,
+                                                                fuerza,
+                                                                0.0,
+                                                                "",
+                                                                lat,
+                                                                lng
+                                                        );
+                                                    }
+                                                } catch (Exception e) {
+                                                    Log.e(ETIQUETA, "Error al procesar documento de golpe", e);
+                                                }
                                             }
                                         }
-                                    }
-                                });
-                        listeners.add(listenerGolpes);
+                                    });
+                            escuchadores.add(escuchadorGolpes);
 
-                        // Escuchar Historial_aperturas
-                        ListenerRegistration listenerAperturas = db.collection("Usuarios")
-                                .document(uid)
-                                .collection("Maletas")
-                                .document(idMaleta)
-                                .collection("Sensores")
-                                .document("Sensor_Luz")
-                                .collection("Historial_aperturas")
-                                .addSnapshotListener((snapshots, error) -> {
-                                    if (error != null) {
-                                        Log.e(TAG, "Error escuchando aperturas", error);
-                                        return;
-                                    }
+                            // Escuchar Historial_aperturas (Solo nuevos eventos futuros)
+                            final boolean[] esInicialAperturas = {true};
+                            ListenerRegistration escuchadorAperturas = baseDatos.collection("Usuarios")
+                                    .document(uid)
+                                    .collection("Maletas")
+                                    .document(idMaleta)
+                                    .collection("Sensores")
+                                    .document("Sensor_Luz")
+                                    .collection("Historial_aperturas")
+                                    .addSnapshotListener((snapshots, error) -> {
+                                        if (error != null || snapshots == null) {
+                                            if (error != null) Log.e(ETIQUETA, "Error escuchando aperturas: " + error.getMessage());
+                                            return;
+                                        }
 
-                                    if (isInitialLoadAperturas) {
-                                        isInitialLoadAperturas = false;
-                                        return;
-                                    }
+                                        // Ignorar la carga inicial de datos antiguos ya existentes
+                                        if (esInicialAperturas[0]) {
+                                            esInicialAperturas[0] = false;
+                                            return;
+                                        }
 
-                                    if (snapshots != null) {
                                         for (DocumentChange dc : snapshots.getDocumentChanges()) {
                                             if (dc.getType() == DocumentChange.Type.ADDED) {
-                                                DocumentSnapshot doc = dc.getDocument();
-                                                String fecha = doc.getString("apertura_recibida_fecha");
-                                                String hora = doc.getString("apertura_recibida_hora");
-                                                Double luminosidad = doc.getDouble("apertura_luminosidad");
-                                                String fotoUrl = doc.getString("imagen_url");
-                                                if (fotoUrl == null) fotoUrl = doc.getString("apertura_foto");
-                                                Double lat = doc.getDouble("latitud");
-                                                Double lng = doc.getDouble("longitud");
+                                                try {
+                                                    DocumentSnapshot doc = dc.getDocument();
+                                                    String fecha = doc.getString("apertura_recibida_fecha");
+                                                    String hora = doc.getString("apertura_recibida_hora");
+                                                    double luminosidad = parsearDoble(doc.get("apertura_luminosidad"));
+                                                    String fotoUrl = doc.getString("imagen_url");
+                                                    if (fotoUrl == null) fotoUrl = doc.getString("apertura_foto");
+                                                    double lat = parsearDoble(doc.get("latitud"));
+                                                    double lng = parsearDoble(doc.get("longitud"));
 
-                                                enviarNotificacion(
-                                                        "Posible apertura",
-                                                        "Abierta sin consentimiento",
-                                                        "APERTURA",
-                                                        "Posible apertura",
-                                                        fecha,
-                                                        hora,
-                                                        0.0,
-                                                        luminosidad != null ? luminosidad : 0.0,
-                                                        fotoUrl != null ? fotoUrl : "",
-                                                        lat != null ? lat : 0.0,
-                                                        lng != null ? lng : 0.0
-                                                );
+                                                    if (esEventoValido(fecha, 0.0, luminosidad)) {
+                                                        enviarNotificacion(
+                                                                "Posible apertura",
+                                                                "Abierta sin consentimiento",
+                                                                "APERTURA",
+                                                                "Posible apertura",
+                                                                fecha,
+                                                                hora,
+                                                                0.0,
+                                                                luminosidad,
+                                                                fotoUrl != null ? fotoUrl : "",
+                                                                lat,
+                                                                lng
+                                                        );
+                                                    }
+                                                } catch (Exception e) {
+                                                    Log.e(ETIQUETA, "Error al procesar documento de apertura", e);
+                                                }
                                             }
                                         }
-                                    }
-                                });
-                        listeners.add(listenerAperturas);
-                    }
-                });
+                                    });
+                            escuchadores.add(escuchadorAperturas);
+                        }
+                    })
+                    .addOnFailureListener(e -> Log.e(ETIQUETA, "Fallo al consultar maletas en servicio", e));
+        } catch (Exception e) {
+            Log.e(ETIQUETA, "Error general en iniciarEscuchaAlertasFirebase", e);
+        }
+    }
+
+    private boolean esEventoValido(String fecha, double fuerza, double luminosidad) {
+        boolean fechaValida = fecha != null && !fecha.trim().isEmpty()
+                && !"00/00/0000".equals(fecha.trim())
+                && !"00/00/00".equals(fecha.trim())
+                && !"Sin fecha".equalsIgnoreCase(fecha.trim());
+        return fechaValida || fuerza > 0 || luminosidad > 0;
+    }
+
+    private double parsearDoble(Object obj) {
+        if (obj instanceof Number) {
+            return ((Number) obj).doubleValue();
+        } else if (obj instanceof String) {
+            try {
+                return Double.parseDouble((String) obj);
+            } catch (Exception ignored) {
+            }
+        }
+        return 0.0;
     }
 
     private void enviarNotificacion(String titulo, String descripcion, String tipo, String tituloEvento, String fecha, String hora, double fuerza, double luminosidad, String fotoUrl, double lat, double lng) {
-        Intent intent = new Intent(this, Maps.class);
-        intent.putExtra("tipo", tipo);
-        intent.putExtra("titulo", tituloEvento);
-        intent.putExtra("fecha", fecha);
-        intent.putExtra("hora", hora);
-        intent.putExtra("fuerza", fuerza);
-        intent.putExtra("luminosidad", luminosidad);
-        intent.putExtra("fotoUrl", fotoUrl);
-        intent.putExtra("latitud", lat);
-        intent.putExtra("longitud", lng);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        try {
+            Intent intencion = new Intent(this, Maps.class);
+            intencion.putExtra("tipo", tipo);
+            intencion.putExtra("titulo", tituloEvento);
+            intencion.putExtra("fecha", fecha);
+            intencion.putExtra("hora", hora);
+            intencion.putExtra("fuerza", fuerza);
+            intencion.putExtra("luminosidad", luminosidad);
+            intencion.putExtra("fotoUrl", fotoUrl);
+            intencion.putExtra("latitud", lat);
+            intencion.putExtra("longitud", lng);
+            intencion.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
-        PendingIntent pendingIntent = PendingIntent.getActivity(
-                this,
-                (int) System.currentTimeMillis(),
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
+            PendingIntent intencionPendiente = PendingIntent.getActivity(
+                    this,
+                    (int) System.currentTimeMillis(),
+                    intencion,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+            );
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(R.drawable.logo_aegis)
-                .setContentTitle(titulo)
-                .setContentText(descripcion)
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setAutoCancel(true)
-                .setContentIntent(pendingIntent);
+            NotificationCompat.Builder constructorNotificacion = new NotificationCompat.Builder(this, ID_CANAL)
+                    .setSmallIcon(R.drawable.logo_aegis)
+                    .setContentTitle(titulo)
+                    .setContentText(descripcion)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setAutoCancel(true)
+                    .setContentIntent(intencionPendiente);
 
-        NotificationManager notificationManager = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (notificationManager != null) {
-            notificationManager.notify((int) System.currentTimeMillis(), builder.build());
+            NotificationManager administradorNotificaciones = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (administradorNotificaciones != null) {
+                administradorNotificaciones.notify((int) System.currentTimeMillis(), constructorNotificacion.build());
+            }
+        } catch (Exception e) {
+            Log.e(ETIQUETA, "Error al enviar notificación", e);
         }
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
-        isRunning = false;
-        for (ListenerRegistration listener : listeners) {
-            if (listener != null) {
-                listener.remove();
+        estaEjecutandose = false;
+        if (escuchadorAutenticacion != null && autenticacion != null) {
+            try {
+                autenticacion.removeAuthStateListener(escuchadorAutenticacion);
+            } catch (Exception ignored) {
             }
         }
+        detenerEscuchas();
     }
 }

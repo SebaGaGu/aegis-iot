@@ -457,10 +457,9 @@ public class MainActivity extends AppCompatActivity {
 
     private void iniciarServicioNotificaciones() {
         try {
-            if (!ServicioNotificacionAegis.isRunning) {
-                Intent serviceIntent = new Intent(this, ServicioNotificacionAegis.class);
-                startService(serviceIntent);
-            }
+            Intent intencionServicio = new Intent(this, ServicioNotificacionAegis.class);
+            stopService(intencionServicio);
+            startService(intencionServicio);
         } catch (Exception e) {
             Log.e("MainActivity", "Error al iniciar servicio de notificaciones", e);
         }

@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -246,6 +247,26 @@ public class CuentaActivity extends AppCompatActivity {
     // =========================================
 
     private void cerrarSesion() {
+        // Detener el servicio de notificaciones al cerrar sesión
+        try {
+            Intent serviceIntent = new Intent(this, ServicioNotificacionAegis.class);
+            stopService(serviceIntent);
+        } catch (Exception e) {
+            Log.e("CuentaActivity", "Error al detener servicio al cerrar sesión", e);
+        }
+
+        // Limpiar la lista global de eventos del objeto Application
+        try {
+            com.example.aegis.deteccion_golpes.AplicacionRecyclerView app = (com.example.aegis.deteccion_golpes.AplicacionRecyclerView) getApplication();
+            if (app != null && app.golpes != null) {
+                app.golpes.clear();
+                if (app.adaptadorGolpes != null) {
+                    app.adaptadorGolpes.notifyDataSetChanged();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+
         auth.signOut();
 
         Toast.makeText(
