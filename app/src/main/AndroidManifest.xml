@@ -2,17 +2,22 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permiso para conectarnos a Firebase -->
+    <!-- Permisos para conectarnos a Firebase, Google Maps / Ubicación y Notificaciones -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
     <application
         android:name=".deteccion_golpes.AplicacionRecyclerView"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@drawable/logo_aegis"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:roundIcon="@drawable/logo_aegis"
         android:supportsRtl="true"
         android:theme="@style/Theme.AEGIS">
 
@@ -20,6 +25,12 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="AIzaSyDkTxUmuo1BXflBBqtj0_oK2y17J2xTR0E" />
+
+        <!-- Servicio en segundo plano para notificaciones de seguridad -->
+        <service
+            android:name=".ServicioNotificacionAegis"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Pantalla principal que se abre luego del login -->
         <activity
@@ -58,10 +69,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
         <activity
             android:name=".CuentaActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Pantalla para realizar la conexion de la maleta -->
+        <activity
+            android:name=".ConexionMaletaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Pantalla del historial general de detecciones -->
         <activity
             android:name=".EditarPerfilActivity"
             android:exported="false"
@@ -75,12 +95,16 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             tools:ignore="Instantiatable" />
+
+        <!-- Pantalla de detalle de aviso / ubicacion (Maps) -->
         <activity
             android:name=".deteccion_golpes.Maps"
             android:exported="false"
             android:label="Detalles del Golpe"
-            android:theme="@style/Theme.AppCompat.Light.Dialog"
+            android:theme="@style/Theme.AEGIS"
+            android:windowSoftInputMode="adjustResize"
             tools:ignore="Instantiatable" />
+
         <!-- Pantalla de informacion sobre AEGIS -->
         <activity
             android:name=".AcercaDeActivity"

@@ -3,6 +3,7 @@ package com.example.aegis;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.PopupMenu;
@@ -21,6 +22,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FieldPath;
+import com.example.aegis.ServicioNotificacionAegis;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -78,6 +80,10 @@ public class MainActivity extends AppCompatActivity {
 
         // Cargo el nuevo diseño de Inicio
         setContentView(R.layout.activity_main);
+
+        // Iniciar servicio en segundo plano de notificaciones y permisos
+        iniciarServicioNotificaciones();
+        comprobarYSolicitarPermisos();
 
         // Ajusto el contenido a las barras del sistema
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -154,14 +160,10 @@ public class MainActivity extends AppCompatActivity {
         );
 
         // La vinculacion fisica de maletas
-        // todavia no esta implementada
-        btnVincularMaleta.setOnClickListener(v ->
-                Toast.makeText(
-                        this,
-                        "La vinculación de maletas todavía no está disponible",
-                        Toast.LENGTH_LONG
-                ).show()
-        );
+        btnVincularMaleta.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, ConexionMaletaActivity.class);
+            startActivity(intent);
+        });
 
         // Menu de tres puntitos
         btnMasOpciones.setOnClickListener(v ->
@@ -298,7 +300,7 @@ public class MainActivity extends AppCompatActivity {
         tvSinMaletasInicio.setVisibility(View.GONE);
 
         tvMensajeInicio.setText(
-                "Consultando maletas en Firestore..."
+                "Consultando maletas"
         );
 
         tvMensajeInicio.setTextColor(COLOR_GRIS);
@@ -359,22 +361,7 @@ public class MainActivity extends AppCompatActivity {
                             View.GONE
                     );
 
-                    int cantidad = resultado.size();
-
-                    // Muestro cuantas maletas se han obtenido
-                    if (cantidad == 1) {
-
-                        tvMensajeInicio.setText(
-                                "1 maleta obtenida de Firestore."
-                        );
-
-                    } else {
-
-                        tvMensajeInicio.setText(
-                                cantidad +
-                                        " maletas obtenidas de Firestore."
-                        );
-                    }
+                    tvMensajeInicio.setText("");
 
                 })
                 .addOnFailureListener(error -> {
@@ -471,5 +458,27 @@ public class MainActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
+    }
+
+    private void iniciarServicioNotificaciones() {
+        try {
+            Intent intencionServicio = new Intent(this, ServicioNotificacionAegis.class);
+            stopService(intencionServicio);
+            startService(intencionServicio);
+        } catch (Exception e) {
+            Log.e("MainActivity", "Error al iniciar servicio de notificaciones", e);
+        }
+    }
+
+    private void comprobarYSolicitarPermisos() {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                || (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU && androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)) {
+
+            String[] permisos = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU ?
+                    new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.POST_NOTIFICATIONS} :
+                    new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION};
+
+            androidx.core.app.ActivityCompat.requestPermissions(this, permisos, 101);
+        }
     }
 }

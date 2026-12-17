@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -8,8 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/aegis_fondo">
 
-    <!-- CABECERA DECORATIVA -->
-
+    <!-- CABECERA DECORATIVA OFICIAL DE AEGIS -->
     <FrameLayout
         android:id="@+id/cabeceraGolpes"
         android:layout_width="0dp"
@@ -19,7 +17,6 @@
         app:layout_constraintEnd_toEndOf="parent">
 
         <!-- Fondo con avion y torre de control -->
-
         <ImageView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -27,8 +24,7 @@
             android:scaleType="fitXY"
             android:importantForAccessibility="no" />
 
-        <!-- Logotipo de AEGIS -->
-
+        <!-- Logotipo de AEGIS en la cabecera -->
         <ImageView
             android:layout_width="80dp"
             android:layout_height="96dp"
@@ -39,9 +35,8 @@
             android:contentDescription="@string/app_name" />
 
         <!-- BOTON DE VOLVER -->
-
         <ImageView
-            android:id="@+id/imageView2"
+            android:id="@+id/btnVolverHistorial"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_gravity="top|start"
@@ -54,11 +49,9 @@
             android:clickable="true"
             android:focusable="true"
             android:onClick="onClickVolver" />
-
     </FrameLayout>
 
-    <!-- TITULO DE LA PANTALLA -->
-
+    <!-- TITULO Y SUBTITULO -->
     <TextView
         android:id="@+id/textView"
         style="@style/AegisTitulo"
@@ -67,12 +60,10 @@
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
         android:layout_marginTop="8dp"
-        android:text="Golpes recibidos"
+        android:text="Eventos de seguridad"
         app:layout_constraintTop_toBottomOf="@id/cabeceraGolpes"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
-
-    <!-- SUBTITULO -->
 
     <TextView
         android:id="@+id/tvSubtituloGolpes"
@@ -81,26 +72,92 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:text="Eventos de seguridad durante tu viaje"
         app:layout_constraintTop_toBottomOf="@id/textView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- CONTENEDOR DEL HISTORIAL -->
+    <!-- BOTONES DE FILTROS (Todos, Golpes, Aperturas) -->
+    <LinearLayout
+        android:id="@+id/layoutFiltros"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal"
+        app:layout_constraintTop_toBottomOf="@id/tvSubtituloGolpes"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFiltroTodos"
+            style="@style/AegisBotonPrincipal"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Todos"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:singleLine="true"
+            android:maxLines="1"
+            app:cornerRadius="20dp"
+            app:backgroundTint="@color/aegis_azul_tecnologico" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFiltroGolpes"
+            style="@style/AegisBotonContorno"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Golpes"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:singleLine="true"
+            android:maxLines="1"
+            app:cornerRadius="20dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFiltroAperturas"
+            style="@style/AegisBotonContorno"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_weight="1.2"
+            android:paddingStart="2dp"
+            android:paddingEnd="2dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:text="Aperturas"
+            android:textSize="12sp"
+            android:textAllCaps="false"
+            android:singleLine="true"
+            android:maxLines="1"
+            app:cornerRadius="20dp" />
+    </LinearLayout>
+
+    <!-- CONTENEDOR DEL RECYCLERVIEW O ESTADO VACIO -->
     <FrameLayout
         android:id="@+id/contenedorHistorial"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        app:layout_constraintTop_toBottomOf="@id/tvSubtituloGolpes"
+        android:layout_marginTop="12dp"
+        app:layout_constraintTop_toBottomOf="@id/layoutFiltros"
         app:layout_constraintBottom_toTopOf="@id/ondasGolpes"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- LISTADO DE DETECCIONES -->
-
+        <!-- LISTADO RECYCLERVIEW -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view"
             android:layout_width="match_parent"
@@ -111,11 +168,9 @@
             android:clipToPadding="false"
             android:overScrollMode="never"
             tools:listitem="@layout/golpes_recibidos_elementos"
-            tools:itemCount="5"
-            />
+            tools:itemCount="5" />
 
-        <!-- ESTADO SIN GOLPES REGISTRADOS -->
-
+        <!-- ESTADO VACIO (Sin golpes / Sin aperturas) -->
         <LinearLayout
             android:id="@+id/layoutSinGolpes"
             android:layout_width="match_parent"
@@ -125,41 +180,35 @@
             android:padding="24dp"
             android:visibility="gone">
 
-            <!-- Ilustracion de la maleta -->
-
             <ImageView
+                android:id="@+id/ivIconoVacio"
                 android:layout_width="160dp"
                 android:layout_height="140dp"
                 android:src="@drawable/maleta_sin_golpes"
                 android:scaleType="fitCenter"
                 android:importantForAccessibility="no" />
 
-            <!-- Titulo del estado vacio -->
-
             <TextView
+                android:id="@+id/tvTituloVacio"
                 style="@style/AegisSubtitulo"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="20dp"
                 android:gravity="center"
-                android:text="No hay golpes" />
-
-            <!-- Descripcion del estado vacio -->
+                android:text="No hay eventos" />
 
             <TextView
+                android:id="@+id/tvDescVacio"
                 style="@style/AegisTextoSecundario"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="Actualmente no se han registrado eventos de seguridad." />
-
         </LinearLayout>
-
     </FrameLayout>
 
     <!-- ONDAS DECORATIVAS INFERIORES -->
-
     <ImageView
         android:id="@+id/ondasGolpes"
         android:layout_width="0dp"
