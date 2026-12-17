@@ -14,7 +14,7 @@ import com.google.firebase.auth.FirebaseUser;
 
 public class CuentaActivity extends AppCompatActivity {
 
-    // Elementos de mi pantalla
+    // Elementos de la pantalla
     private TextView tvNombreUsuario;
     private TextView tvCorreoUsuario;
     private TextView tvEstadoConexion;
@@ -31,7 +31,7 @@ public class CuentaActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_cuenta);
 
-        // Busco los elementos que he creado en el XML
+        // Relaciono los elementos con el XML
         tvNombreUsuario = findViewById(R.id.tvNombreUsuario);
         tvCorreoUsuario = findViewById(R.id.tvCorreoUsuario);
         tvEstadoConexion = findViewById(R.id.tvEstadoConexion);
@@ -43,109 +43,106 @@ public class CuentaActivity extends AppCompatActivity {
         // Inicializo Firebase
         auth = FirebaseAuth.getInstance();
 
-        // Muestro los datos del usuario que ha iniciado sesion
+        // Muestro los datos del usuario
         mostrarDatosUsuario();
 
-        // Cuando pulso conectar maleta
-        btnConectarMaleta.setOnClickListener(v -> conectarMaleta());
+        // Cambio el texto del boton para que sea mas claro
+        btnConectarMaleta.setText("Ver mi maleta");
 
-        // Cuando pulso cerrar sesion
+        // Abro la pantalla con los estados de la maleta
+        btnConectarMaleta.setOnClickListener(v -> abrirMiMaleta());
+
+        // Cierro la sesion
         btnCerrarSesion.setOnClickListener(v -> cerrarSesion());
 
-        // Cuando pulso Historial Detecciones
-        btnGolpes.setOnClickListener(v -> onClickDeteccionHistorial());
+        // Abro el historial de golpes
+        btnGolpes.setOnClickListener(v -> abrirHistorialGolpes());
     }
 
-
-    // =========================================
-    // MOSTRAR LOS DATOS DEL USUARIO
-    // =========================================
+    // ========================================
+    // MOSTRAR DATOS DEL USUARIO
+    // ========================================
 
     private void mostrarDatosUsuario() {
 
-        // Obtengo el usuario que esta identificado en Firebase
         FirebaseUser usuario = auth.getCurrentUser();
 
-        // Si no hay ningun usuario, vuelvo al login
+        // Compruebo si hay un usuario identificado
         if (usuario == null) {
-
-            Toast.makeText(
-                    this,
+            Toast.makeText(this,
                     "Debes iniciar sesión",
-                    Toast.LENGTH_SHORT
-            ).show();
+                    Toast.LENGTH_SHORT).show();
 
             volverAlLogin();
-
             return;
         }
 
-        // Obtengo el nombre y el correo del usuario
+        // Obtengo su nombre y correo
         String nombre = usuario.getDisplayName();
         String correo = usuario.getEmail();
 
-        // Si el usuario no tiene nombre, muestro uno por defecto
         if (nombre == null || nombre.trim().isEmpty()) {
             nombre = "Usuario de AEGIS";
         }
 
-        // Si el usuario no tiene correo, muestro un mensaje
         if (correo == null || correo.trim().isEmpty()) {
             correo = "Correo no disponible";
         }
 
-        // Muestro los datos en mi pantalla
         tvNombreUsuario.setText(nombre);
         tvCorreoUsuario.setText(correo);
 
-        // De momento la maleta no esta conectada
-        tvEstadoConexion.setText("Sin conectar");
+        // El estado real se consulta en MiMaletaActivity
+        tvEstadoConexion.setText("Consultar en Mi maleta");
     }
 
+    // ========================================
+    // ABRIR MI MALETA
+    // ========================================
 
-    // =========================================
-    // CONECTAR LA MALETA
-    // =========================================
+    private void abrirMiMaleta() {
 
-    private void conectarMaleta() {
+        // Abro la pantalla donde consultare Firestore
+        Intent intent = new Intent(
+                CuentaActivity.this,
+                MiMaletaActivity.class
+        );
 
-        // La conexion real se añadira cuando integremos
-        // la parte de sensores y comunicacion del proyecto
-
-        Toast.makeText(
-                this,
-                "La conexión con la maleta todavía no está disponible",
-                Toast.LENGTH_LONG
-        ).show();
-
-        // Mantengo el estado real: sin conectar
-        tvEstadoConexion.setText("Sin conectar");
+        startActivity(intent);
     }
 
+    // ========================================
+    // ABRIR HISTORIAL DE GOLPES
+    // ========================================
 
-    // =========================================
+    private void abrirHistorialGolpes() {
+
+        Intent intent = new Intent(
+                CuentaActivity.this,
+                Deteccion_golpes.class
+        );
+
+        startActivity(intent);
+    }
+
+    // ========================================
     // CERRAR SESION
-    // =========================================
+    // ========================================
 
     private void cerrarSesion() {
 
-        // Cierro la sesion actual de Firebase
         auth.signOut();
 
-        Toast.makeText(
-                this,
+        Toast.makeText(this,
                 "Sesión cerrada correctamente",
-                Toast.LENGTH_SHORT
-        ).show();
+                Toast.LENGTH_SHORT).show();
 
-        // Vuelvo a la pantalla de inicio de sesion
         volverAlLogin();
     }
 
-
-    // =========================================
-    // VOLVER AL INICIO DE SESION
-    // =========================================
+    // ========================================
+    // VOLVER AL LOGIN
+    // ========================================
 
     private void volverAlLogin() {
 
@@ -154,8 +151,7 @@ public class CuentaActivity extends AppCompatActivity {
                 LoginActivity.class
         );
 
-        // Limpio las pantallas anteriores para que
-        // no se pueda volver a la cuenta con Atras
+        // Evito volver a la cuenta con el boton Atras
         intent.addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK |
                         Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -163,10 +159,5 @@ public class CuentaActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
-    }
-
-    public void onClickDeteccionHistorial(){
-        Intent intent = new Intent(this, Deteccion_golpes.class);
-        startActivity(intent);
     }
 }
