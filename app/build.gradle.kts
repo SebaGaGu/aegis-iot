@@ -43,6 +43,7 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.19.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    implementation("com.google.firebase:firebase-storage")
     implementation("com.google.android.gms:play-services-maps:19.1.0")
 
     // Librerias para iniciar sesion con Google
@@ -51,4 +52,7 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("com.google.android.material:material:1.14.0")
+
+    // Libreria para la pantalla de inicio de AEGIS
+    implementation("androidx.core:core-splashscreen:1.2.0")
 }

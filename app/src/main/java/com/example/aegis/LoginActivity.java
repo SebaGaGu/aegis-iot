@@ -29,6 +29,8 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.auth.FirebaseUser;
+import androidx.core.splashscreen.SplashScreen;
 
 public class LoginActivity extends AppCompatActivity {
 
@@ -42,6 +44,7 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
@@ -346,23 +349,68 @@ public class LoginActivity extends AppCompatActivity {
 
     private void abrirPantallaPrincipal(String mensaje) {
 
-        // Muestro que he iniciado sesion correctamente
-        Toast.makeText(
-                this,
-                mensaje,
-                Toast.LENGTH_SHORT
-        ).show();
+        FirebaseUser usuario = auth.getCurrentUser();
 
-        // Abro la pantalla de mi cuenta
-        Intent intent = new Intent(
-                LoginActivity.this,
-                CuentaActivity.class
-        );
+        // Compruebo que existe un usuario autenticado
+        if (usuario == null) {
+            return;
+        }
 
-        startActivity(intent);
+        // Desactivo los botones mientras compruebo el perfil
+        btnIniciarSesion.setEnabled(false);
+        btnGoogle.setEnabled(false);
 
-        // Cierro el login para no volver con Atras
-        finish();
+        // Compruebo que el usuario tiene un perfil en Firestore
+        GestionUsuarioFirestore.asegurarPerfil(usuario)
+                .addOnCompleteListener(resultado -> {
+
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+
+                    if (resultado.isSuccessful()) {
+
+                        // Muestro que he iniciado sesion correctamente
+                        Toast.makeText(
+                                this,
+                                mensaje,
+                                Toast.LENGTH_SHORT
+                        ).show();
+
+                        // Abro la pantalla principal de AEGIS
+                        Intent intent = new Intent(
+                                LoginActivity.this,
+                                MainActivity.class
+                        );
+
+                        startActivity(intent);
+
+                        // Cierro el login para no volver con Atras
+                        finish();
+
+                    } else {
+
+                        // Registro el error de Firestore
+                        Log.e(
+                                "AEGIS_FIRESTORE",
+                                "Error al asegurar el perfil",
+                                resultado.getException()
+                        );
+
+                        // Cierro la sesion para permitir otro intento
+                        auth.signOut();
+
+                        btnIniciarSesion.setEnabled(true);
+                        btnGoogle.setEnabled(true);
+
+                        Toast.makeText(
+                                this,
+                                "No se ha podido cargar el perfil. Inténtalo de nuevo.",
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                });
     }
+
 
 }

@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <!-- COLORES BASICOS -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- COLORES PRINCIPALES DE AEGIS -->
+    <color name="aegis_azul_marino">#17324D</color>
+    <color name="aegis_azul_tecnologico">#236B97</color>
+    <color name="aegis_verde">#35765C</color>
+
+    <!-- FONDO Y SUPERFICIES -->
+    <color name="aegis_fondo">#F2F6F7</color>
+    <color name="aegis_superficie">#FFFFFF</color>
+
+    <!-- ALERTAS Y ERRORES -->
+    <color name="aegis_rojo_alerta">#BD4A43</color>
+
+    <!-- TEXTOS -->
+    <color name="aegis_texto_principal">#17324D</color>
+    <color name="aegis_texto_secundario">#526777</color>
+    <color name="aegis_texto_desactivado">#666666</color>
+
+    <!-- BORDES Y SEPARADORES -->
+    <color name="aegis_borde">#CFD9DF</color>
+    <color name="aegis_borde_campo">#929292</color>
+
+    <!-- BOTONES DESACTIVADOS -->
+    <color name="aegis_fondo_desactivado">#DFDFDF</color>
+
+    <!-- FONDOS DE TARJETAS DE ESTADO -->
+    <color name="aegis_fondo_conectado">#C9DBD4</color>
+    <color name="aegis_fondo_desconectado">#D4D9DD</color>
+    <color name="aegis_fondo_alerta">#F0D1CF</color>
+
 </resources>

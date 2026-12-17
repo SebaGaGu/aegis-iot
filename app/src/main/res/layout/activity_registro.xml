@@ -1,132 +1,286 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
-    android:fillViewport="true">
+    android:background="@color/aegis_fondo"
+    android:fillViewport="true"
+    android:overScrollMode="never">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="32dp">
+        android:focusableInTouchMode="true">
 
-        <!-- Nombre de la aplicacion -->
-        <TextView
+        <!-- CABECERA DECORATIVA -->
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="180dp">
+
+            <!-- Fondo con avion y torre de control -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/fondo_cabecera"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no" />
+
+            <!-- Logotipo de AEGIS -->
+            <ImageView
+                android:layout_width="100dp"
+                android:layout_height="120dp"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="24dp"
+                android:src="@drawable/logo_aegis"
+                android:scaleType="fitCenter"
+                android:contentDescription="@string/app_name" />
+
+        </FrameLayout>
+
+        <!-- CONTENIDO PRINCIPAL -->
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="AEGIS"
-            android:textColor="#333333"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="28dp" />
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
 
-        <!-- Titulo del registro -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Crear cuenta"
-            android:textColor="#333333"
-            android:textSize="27sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="26dp" />
+            <!-- TITULO DEL REGISTRO -->
 
-        <!-- Correo electronico -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Correo electrónico"
-            android:textSize="16sp"
-            android:textColor="#444444"
-            android:layout_marginBottom="8dp" />
+            <TextView
+                style="@style/AegisTitulo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Crear cuenta"
+                android:layout_marginBottom="6dp" />
 
-        <EditText
-            android:id="@+id/etCorreoRegistro"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:background="@drawable/borde_registro"
-            android:padding="12dp"
-            android:inputType="textEmailAddress"
-            android:singleLine="true"
-            android:imeOptions="actionNext"
-            android:autofillHints="emailAddress"
-            android:textColor="#333333"
-            android:textSize="16sp" />
+            <!-- SUBTITULO -->
 
-        <!-- Contraseña -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Contraseña"
-            android:textColor="#444444"
-            android:textSize="16sp"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="8dp" />
+            <TextView
+                style="@style/AegisTextoSecundario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Registra tu cuenta en AEGIS"
+                android:layout_marginBottom="24dp" />
 
-        <EditText
-            android:id="@+id/etContrasenaRegistro"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:background="@drawable/borde_registro"
-            android:padding="12dp"
-            android:inputType="textPassword"
-            android:singleLine="true"
-            android:imeOptions="actionNext"
-            android:autofillHints="newPassword"
-            android:textColor="#333333"
-            android:textSize="16sp" />
+            <!-- CAMPO DE CORREO ELECTRONICO -->
 
-        <!-- Confirmacion de contraseña -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Repetir contraseña"
-            android:textColor="#444444"
-            android:textSize="16sp"
-            android:layout_marginTop="20dp"
-            android:layout_marginBottom="8dp" />
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilCorreoRegistro"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:hintEnabled="false"
+                app:boxBackgroundMode="outline"
+                app:boxBackgroundColor="@color/aegis_superficie"
+                app:boxStrokeColor="@color/aegis_azul_tecnologico"
+                app:boxStrokeWidth="1dp"
+                app:boxStrokeWidthFocused="2dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:startIconDrawable="@drawable/ic_correo"
+                app:startIconTint="@color/aegis_verde"
+                app:boxStrokeErrorColor="@color/aegis_rojo_alerta"
+                app:errorTextColor="@color/aegis_rojo_alerta"
+                app:errorIconDrawable="@null">
 
-        <EditText
-            android:id="@+id/etRepetirContrasena"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:background="@drawable/borde_registro"
-            android:padding="12dp"
-            android:inputType="textPassword"
-            android:singleLine="true"
-            android:imeOptions="actionDone"
-            android:autofillHints="newPassword"
-            android:textColor="#333333"
-            android:textSize="16sp" />
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etCorreoRegistro"
+                    style="@style/AegisTexto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:background="@null"
+                    android:hint="Correo electrónico"
+                    android:textColorHint="@color/aegis_texto_secundario"
+                    android:inputType="textEmailAddress"
+                    android:singleLine="true"
+                    android:imeOptions="actionNext"
+                    android:autofillHints="emailAddress" />
 
-        <!-- Boton de crear cuenta -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnCrearCuenta"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="38dp"
-            android:text="Crear cuenta"
-            android:textColor="#FFFFFF"
-            android:textSize="17sp"
-            android:textAllCaps="false"
-            app:backgroundTint="#117D74"
-            app:cornerRadius="4dp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Volver al inicio de sesion -->
-        <TextView
-            android:id="@+id/tvIrLogin"
+            <!-- CAMPO DE CONTRASEÑA -->
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilContrasenaRegistro"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:hintEnabled="false"
+                app:boxBackgroundMode="outline"
+                app:boxBackgroundColor="@color/aegis_superficie"
+                app:boxStrokeColor="@color/aegis_azul_tecnologico"
+                app:boxStrokeWidth="1dp"
+                app:boxStrokeWidthFocused="2dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:startIconDrawable="@drawable/ic_candado"
+                app:startIconTint="@color/aegis_verde"
+                app:endIconMode="password_toggle"
+                app:endIconDrawable="@drawable/selector_ojo"
+                app:endIconTint="@color/aegis_texto_secundario"
+                app:endIconContentDescription="Mostrar u ocultar contraseña"
+                app:boxStrokeErrorColor="@color/aegis_rojo_alerta"
+                app:errorTextColor="@color/aegis_rojo_alerta"
+                app:errorIconDrawable="@null">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etContrasenaRegistro"
+                    style="@style/AegisTexto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:background="@null"
+                    android:hint="Contraseña"
+                    android:textColorHint="@color/aegis_texto_secundario"
+                    android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:imeOptions="actionNext"
+                    android:autofillHints="newPassword" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- CAMPO DE REPETIR CONTRASEÑA -->
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilRepetirContrasena"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                app:hintEnabled="false"
+                app:boxBackgroundMode="outline"
+                app:boxBackgroundColor="@color/aegis_superficie"
+                app:boxStrokeColor="@color/aegis_azul_tecnologico"
+                app:boxStrokeWidth="1dp"
+                app:boxStrokeWidthFocused="2dp"
+                app:boxCornerRadiusTopStart="12dp"
+                app:boxCornerRadiusTopEnd="12dp"
+                app:boxCornerRadiusBottomStart="12dp"
+                app:boxCornerRadiusBottomEnd="12dp"
+                app:startIconDrawable="@drawable/ic_candado"
+                app:startIconTint="@color/aegis_verde"
+                app:endIconMode="password_toggle"
+                app:endIconDrawable="@drawable/selector_ojo"
+                app:endIconTint="@color/aegis_texto_secundario"
+                app:endIconContentDescription="Mostrar u ocultar confirmación de contraseña"
+                app:boxStrokeErrorColor="@color/aegis_rojo_alerta"
+                app:errorTextColor="@color/aegis_rojo_alerta"
+                app:errorIconDrawable="@null">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etRepetirContrasena"
+                    style="@style/AegisTexto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:background="@null"
+                    android:hint="Repetir contraseña"
+                    android:textColorHint="@color/aegis_texto_secundario"
+                    android:inputType="textPassword"
+                    android:singleLine="true"
+                    android:imeOptions="actionDone"
+                    android:autofillHints="newPassword" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- MENSAJE DE ERROR GENERAL -->
+
+            <TextView
+                android:id="@+id/tvErrorRegistro"
+                style="@style/AegisTextoSecundario"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:textColor="@color/aegis_rojo_alerta"
+                android:accessibilityLiveRegion="polite"
+                android:visibility="gone" />
+
+            <!-- BOTON DE CREAR CUENTA -->
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCrearCuenta"
+                style="@style/AegisBotonPrincipal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:text="Crear cuenta"
+                app:backgroundTint="@color/aegis_verde" />
+
+            <!-- VOLVER AL INICIO DE SESION -->
+
+            <TextView
+                android:id="@+id/tvIrLogin"
+                style="@style/AegisTexto"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:fontFamily="@font/open_sans_semibold"
+                android:text="¿Ya tienes cuenta? Inicia sesión"
+                android:textColor="@color/aegis_azul_tecnologico"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?attr/selectableItemBackground" />
+
+        </LinearLayout>
+
+        <!-- ESPACIO ADAPTABLE -->
+
+        <Space
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="26dp"
-            android:gravity="center"
-            android:text="¿Ya tienes cuenta? Inicia sesión"
-            android:textColor="#29A9E0"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:clickable="true"
-            android:focusable="true" />
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- DECORACION INFERIOR -->
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="115dp">
+
+            <!-- Ondas inferiores -->
+
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="95dp"
+                android:layout_gravity="bottom"
+                android:src="@drawable/fondo_inferior"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no" />
+
+            <!-- Maletas decorativas -->
+
+            <ImageView
+                android:layout_width="120dp"
+                android:layout_height="108dp"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp"
+                android:src="@drawable/maletas_decorativas"
+                android:scaleType="fitCenter"
+                android:importantForAccessibility="no" />
+
+        </FrameLayout>
 
     </LinearLayout>
+
 </ScrollView>

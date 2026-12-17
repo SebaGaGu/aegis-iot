@@ -1,7 +1,7 @@
-
 package com.example.aegis;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.util.Patterns;
 import android.widget.Button;
 import android.widget.EditText;
@@ -11,8 +11,12 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.UserProfileChangeRequest;
 
 public class RegistroActivity extends AppCompatActivity {
+
+    private static final String TAG = "RegistroActivity";
 
     private EditText etCorreo, etContrasena, etRepetir;
     private Button btnCrearCuenta;
@@ -91,27 +95,86 @@ public class RegistroActivity extends AppCompatActivity {
         auth.createUserWithEmailAndPassword(correo, contrasena)
                 .addOnCompleteListener(this, task -> {
 
-                    btnCrearCuenta.setEnabled(true);
+                    if (task.isSuccessful() && auth.getCurrentUser() != null) {
 
-                    if (task.isSuccessful()) {
+                        FirebaseUser usuario = auth.getCurrentUser();
 
-                        Toast.makeText(this,
-                                "Cuenta creada correctamente",
-                                Toast.LENGTH_SHORT).show();
+                        // Obtenemos el nombre a partir del correo
+                        String nombre = correo.contains("@")
+                                ? correo.split("@")[0]
+                                : correo;
 
-                        // Firebase inicia sesion al registrar.
-                        // La cerramos para volver al login.
-                        auth.signOut();
+                        // Actualizamos el nombre en Firebase Authentication
+                        UserProfileChangeRequest profileUpdates =
+                                new UserProfileChangeRequest.Builder()
+                                        .setDisplayName(nombre)
+                                        .build();
 
-                        // Regresamos a LoginActivity
-                        finish();
+                        usuario.updateProfile(profileUpdates)
+                                .addOnCompleteListener(perfil -> {
+
+                                    if (!perfil.isSuccessful()) {
+                                        Log.e(
+                                                TAG,
+                                                "Error al actualizar el nombre",
+                                                perfil.getException()
+                                        );
+                                    }
+
+                                    // Creamos el perfil y la subcoleccion Maletas
+                                    GestionUsuarioFirestore.asegurarPerfil(usuario)
+                                            .addOnCompleteListener(resultado -> {
+
+                                                // Cerramos la sesion despues de guardar
+                                                auth.signOut();
+
+                                                if (isFinishing() || isDestroyed()) {
+                                                    return;
+                                                }
+
+                                                btnCrearCuenta.setEnabled(true);
+
+                                                if (resultado.isSuccessful()
+                                                        && perfil.isSuccessful()) {
+
+                                                    Toast.makeText(
+                                                            this,
+                                                            "Cuenta creada correctamente",
+                                                            Toast.LENGTH_SHORT
+                                                    ).show();
+
+                                                } else {
+
+                                                    if (!resultado.isSuccessful()) {
+                                                        Log.e(
+                                                                "AEGIS_FIRESTORE",
+                                                                "Error al crear el perfil",
+                                                                resultado.getException()
+                                                        );
+                                                    }
+
+                                                    Toast.makeText(
+                                                            this,
+                                                            "Cuenta creada, pero no se ha podido guardar el perfil completamente.",
+                                                            Toast.LENGTH_LONG
+                                                    ).show();
+                                                }
+
+                                                // Regresamos a LoginActivity
+                                                finish();
+                                            });
+                                });
 
                     } else {
 
-                        Toast.makeText(this,
-                                "No se pudo crear la cuenta. " +
-                                        "Comprueba los datos o si ya existe.",
-                                Toast.LENGTH_LONG).show();
+                        btnCrearCuenta.setEnabled(true);
+
+                        Toast.makeText(
+                                this,
+                                "No se pudo crear la cuenta. "
+                                        + "Comprueba los datos o si ya existe.",
+                                Toast.LENGTH_LONG
+                        ).show();
                     }
                 });
     }

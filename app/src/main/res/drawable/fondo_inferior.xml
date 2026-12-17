@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="95dp"
+    android:viewportWidth="360"
+    android:viewportHeight="95">
+
+    <!-- Primera onda decorativa -->
+    <path
+        android:fillColor="#A4D0CD"
+        android:pathData="M0,16
+            C90,12 145,75 225,62
+            S310,26 360,21
+            V95 H0 Z" />
+
+    <!-- Segunda onda decorativa -->
+    <path
+        android:fillColor="#80B6AC"
+        android:pathData="M0,62
+            C85,19 155,81 240,64
+            S320,55 360,42
+            V95 H0 Z" />
+
+    <!-- Tercera onda decorativa -->
+    <path
+        android:fillColor="#529686"
+        android:pathData="M0,83
+            C100,93 175,85 245,67
+            S320,66 360,77
+            V95 H0 Z" />
+
+</vector>

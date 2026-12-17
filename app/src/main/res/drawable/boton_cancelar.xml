@@ -5,10 +5,11 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
 
-    <!-- Cruz azul con extremos redondeados (M4,4 L20,20 y M20,4 L4,20) -->
+    <!-- Icono para cerrar o cancelar -->
     <path
-        android:strokeColor="#0062AC"
+        android:strokeColor="@color/aegis_azul_tecnologico"
         android:strokeWidth="4"
         android:strokeLineCap="round"
         android:pathData="M4,4 L20,20 M20,4 L4,20" />
+
 </vector>
