@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.util.Log;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -15,32 +14,27 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
-import com.example.aegis.deteccion_golpes.Deteccion_golpes;
-import com.google.android.material.card.MaterialCardView;
+import com.example.aegis.deteccion_golpes.AplicacionRecyclerView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.FirebaseFirestore;
 
 public class CuentaActivity extends AppCompatActivity {
 
     private static final int REQUEST_CODE_UBICACION = 101;
+    private static final String TAG = "CuentaActivity";
 
     // Elementos de mi pantalla
     private TextView tvNombreUsuario;
     private TextView tvCorreoUsuario;
-    private TextView tvEstadoConexion;
-    private ImageView ivEstadoConexion;
-    private MaterialCardView cardEstadoConexion;
 
-    private Button btnConectarMaleta;
+    private Button btnEditarPerfil;
+    private Button btnCambiarContrasena;
     private Button btnCerrarSesion;
-    private Button btnGolpes;
     private Button btnAcercaDe;
 
-    // Firebase Authentication y Firestore
+    // Firebase Authentication
     private FirebaseAuth auth;
-    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,45 +45,52 @@ public class CuentaActivity extends AppCompatActivity {
         // BARRA GLOBAL DE NAVEGACION DE AEGIS
         // ========================================
 
-        // Utilizo la misma barra inferior que
-        // tenemos en Inicio y Mi maleta.
-        // Marco Mi cuenta como pantalla seleccionada.
         NavegacionAEGIS.configurar(
                 this,
                 findViewById(R.id.barraNavegacion),
                 NavegacionAEGIS.MI_CUENTA
         );
 
-        // Busco los elementos que he creado en el XML
+        // Busco los elementos del XML
         tvNombreUsuario = findViewById(R.id.tvNombreUsuario);
         tvCorreoUsuario = findViewById(R.id.tvCorreoUsuario);
-        tvEstadoConexion = findViewById(R.id.tvEstadoConexion);
-        ivEstadoConexion = findViewById(R.id.ivEstadoConexion);
-        cardEstadoConexion = findViewById(R.id.cardEstadoConexion);
 
-        btnConectarMaleta = findViewById(R.id.btnConectarMaleta);
+        btnEditarPerfil = findViewById(R.id.btnEditarPerfil);
+        btnCambiarContrasena = findViewById(R.id.btnCambiarContrasena);
         btnCerrarSesion = findViewById(R.id.btnCerrarSesion);
-        btnGolpes = findViewById(R.id.golpes);
         btnAcercaDe = findViewById(R.id.btnAcercaDe);
 
         // Inicializo Firebase
         auth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
 
-        // Muestro los datos del usuario que ha iniciado sesion
-        mostrarDatosUsuario();
+        // Solicito los permisos de ubicacion
+        // si hay un usuario autenticado
+        if (auth.getCurrentUser() != null) {
+            comprobarYSolicitarPermisosUbicacion();
+        }
 
-        // Tras iniciar sesión, solicitar permisos de ubicación mediante un popup
-        comprobarYSolicitarPermisosUbicacion();
+        // Cuando pulso Editar perfil
+        btnEditarPerfil.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    CuentaActivity.this,
+                    EditarPerfilActivity.class
+            );
+            startActivity(intent);
+        });
 
-        // Cuando pulso conectar maleta -> Abrir la pantalla de vinculacion
-        btnConectarMaleta.setOnClickListener(v -> conectarMaleta());
+        // Cuando pulso Cambiar contraseña
+        btnCambiarContrasena.setOnClickListener(v -> {
+            Intent intent = new Intent(
+                    CuentaActivity.this,
+                    CambiarContrasenaActivity.class
+            );
+            startActivity(intent);
+        });
 
-        // Cuando pulso cerrar sesion
-        btnCerrarSesion.setOnClickListener(v -> cerrarSesion());
-
-        // Cuando pulso Historial Detecciones
-        btnGolpes.setOnClickListener(v -> onClickDeteccionHistorial());
+        // Cuando pulso Cerrar sesion
+        btnCerrarSesion.setOnClickListener(
+                v -> confirmarCerrarSesion()
+        );
 
         // Cuando pulso Acerca de AEGIS
         btnAcercaDe.setOnClickListener(v -> {
@@ -101,21 +102,42 @@ public class CuentaActivity extends AppCompatActivity {
         });
     }
 
+    // ========================================
+    // ACTUALIZAR LOS DATOS AL VOLVER A MI CUENTA
+    // ========================================
+
     @Override
     protected void onResume() {
         super.onResume();
-        // Comprobar si el usuario tiene una maleta conectada para reflejarlo en pantalla
-        comprobarEstadoMaleta();
+        mostrarDatosUsuario();
     }
 
+    // ========================================
+    // PERMISOS DE UBICACION
+    // ========================================
+
     private void comprobarYSolicitarPermisosUbicacion() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
-                && ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+        ) != PackageManager.PERMISSION_GRANTED
+
+                && ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        ) != PackageManager.PERMISSION_GRANTED) {
 
             new AlertDialog.Builder(this)
                     .setTitle("Permiso de ubicación")
-                    .setMessage("AEGIS necesita acceder a tu ubicación para mostrar en el mapa la localización exacta de los avisos y eventos de seguridad de tu maleta.")
+                    .setMessage(
+                            "AEGIS necesita acceder a tu ubicación "
+                                    + "para mostrar en el mapa la localización "
+                                    + "exacta de los avisos y eventos de "
+                                    + "seguridad de tu maleta."
+                    )
                     .setPositiveButton("Permitir", (dialog, which) -> {
+
                         ActivityCompat.requestPermissions(
                                 CuentaActivity.this,
                                 new String[]{
@@ -130,14 +152,17 @@ public class CuentaActivity extends AppCompatActivity {
         }
     }
 
-    // =========================================
+    // ========================================
     // MOSTRAR LOS DATOS DEL USUARIO
-    // =========================================
+    // ========================================
 
     private void mostrarDatosUsuario() {
+
         FirebaseUser usuario = auth.getCurrentUser();
 
+        // Si no hay ningun usuario, vuelvo al login
         if (usuario == null) {
+
             Toast.makeText(
                     this,
                     "Debes iniciar sesión",
@@ -148,125 +173,93 @@ public class CuentaActivity extends AppCompatActivity {
             return;
         }
 
+        // Obtengo el nombre y el correo
         String nombre = usuario.getDisplayName();
         String correo = usuario.getEmail();
 
+        // Si no tiene nombre, muestro uno por defecto
         if (nombre == null || nombre.trim().isEmpty()) {
             nombre = "Usuario de AEGIS";
         }
 
+        // Si no tiene correo, muestro un mensaje
         if (correo == null || correo.trim().isEmpty()) {
             correo = "Correo no disponible";
         }
 
+        // Muestro los datos en mi pantalla
         tvNombreUsuario.setText(nombre);
         tvCorreoUsuario.setText(correo);
     }
 
-    // =========================================
-    // COMPROBAR SI LA MALETA ESTÁ CONECTADA
-    // =========================================
+    // ========================================
+    // CONFIRMAR CIERRE DE SESION
+    // ========================================
 
-    private void comprobarEstadoMaleta() {
-        FirebaseUser usuario = auth.getCurrentUser();
-        if (usuario == null) return;
+    private void confirmarCerrarSesion() {
 
-        String uid = usuario.getUid();
-
-        // Ruta: Usuarios / {uid} / Maletas
-        db.collection("Usuarios")
-                .document(uid)
-                .collection("Maletas")
-                .get()
-                .addOnCompleteListener(task -> {
-                    if (task.isSuccessful() && task.getResult() != null && !task.getResult().isEmpty()) {
-                        boolean maletaConectada = false;
-                        String nombreMaleta = "";
-
-                        for (DocumentSnapshot doc : task.getResult().getDocuments()) {
-                            Boolean conectada = doc.getBoolean("maleta_conectada");
-                            if (conectada != null && conectada) {
-                                maletaConectada = true;
-                                nombreMaleta = doc.getString("nombre");
-                                if (nombreMaleta == null || nombreMaleta.isEmpty()) {
-                                    nombreMaleta = "Maleta conectada";
-                                }
-                                break;
-                            }
-                        }
-
-                        if (maletaConectada) {
-                            tvEstadoConexion.setText("Conectada: " + nombreMaleta);
-                            tvEstadoConexion.setTextColor(ContextCompat.getColor(this, R.color.aegis_verde));
-
-                            if (cardEstadoConexion != null) {
-                                cardEstadoConexion.setCardBackgroundColor(ContextCompat.getColor(this, R.color.aegis_fondo_conectado));
-                            }
-
-                            if (ivEstadoConexion != null) {
-                                ivEstadoConexion.setImageResource(R.drawable.ic_vincular);
-                                ivEstadoConexion.setColorFilter(ContextCompat.getColor(this, R.color.aegis_verde));
-                            }
-                        } else {
-                            mostrarSinConectar();
-                        }
-                    } else {
-                        mostrarSinConectar();
-                    }
-                });
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Cerrar sesión")
+                .setMessage(
+                        "¿Estás seguro de que quieres cerrar sesión?"
+                )
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Cerrar sesión", (dialog, which) -> {
+                    cerrarSesion();
+                })
+                .show();
     }
 
-    private void mostrarSinConectar() {
-        tvEstadoConexion.setText("Sin conectar");
-        tvEstadoConexion.setTextColor(ContextCompat.getColor(this, R.color.aegis_texto_secundario));
-
-        if (cardEstadoConexion != null) {
-            cardEstadoConexion.setCardBackgroundColor(ContextCompat.getColor(this, R.color.aegis_fondo_desconectado));
-        }
-
-        if (ivEstadoConexion != null) {
-            ivEstadoConexion.setImageResource(R.drawable.ic_informacion);
-            ivEstadoConexion.setColorFilter(ContextCompat.getColor(this, R.color.aegis_texto_secundario));
-        }
-    }
-
-    // =========================================
-    // CONECTAR LA MALETA
-    // =========================================
-
-    private void conectarMaleta() {
-        Intent intent = new Intent(
-                CuentaActivity.this,
-                ConexionMaletaActivity.class
-        );
-        startActivity(intent);
-    }
-
-    // =========================================
+    // ========================================
     // CERRAR SESION
-    // =========================================
+    // ========================================
 
     private void cerrarSesion() {
-        // Detener el servicio de notificaciones al cerrar sesión
+
+        // Detengo el servicio de notificaciones
         try {
-            Intent serviceIntent = new Intent(this, ServicioNotificacionAegis.class);
+
+            Intent serviceIntent = new Intent(
+                    this,
+                    ServicioNotificacionAegis.class
+            );
+
             stopService(serviceIntent);
+
         } catch (Exception e) {
-            Log.e("CuentaActivity", "Error al detener servicio al cerrar sesión", e);
+
+            Log.e(
+                    TAG,
+                    "Error al detener servicio al cerrar sesión",
+                    e
+            );
         }
 
-        // Limpiar la lista global de eventos del objeto Application
+        // Limpio la lista global de eventos
         try {
-            com.example.aegis.deteccion_golpes.AplicacionRecyclerView app = (com.example.aegis.deteccion_golpes.AplicacionRecyclerView) getApplication();
+
+            AplicacionRecyclerView app =
+                    (AplicacionRecyclerView) getApplication();
+
             if (app != null && app.golpes != null) {
+
                 app.golpes.clear();
+
                 if (app.adaptadorGolpes != null) {
                     app.adaptadorGolpes.notifyDataSetChanged();
                 }
             }
-        } catch (Exception ignored) {
+
+        } catch (Exception e) {
+
+            Log.e(
+                    TAG,
+                    "Error al limpiar los eventos de la sesión",
+                    e
+            );
         }
 
+        // Cierro la sesion actual de Firebase
         auth.signOut();
 
         Toast.makeText(
@@ -278,16 +271,19 @@ public class CuentaActivity extends AppCompatActivity {
         volverAlLogin();
     }
 
-    // =========================================
+    // ========================================
     // VOLVER AL INICIO DE SESION
-    // =========================================
+    // ========================================
 
     private void volverAlLogin() {
+
         Intent intent = new Intent(
                 CuentaActivity.this,
                 LoginActivity.class
         );
 
+        // Limpio las pantallas anteriores para que
+        // no se pueda volver a la cuenta con Atras
         intent.addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK |
                         Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -295,10 +291,5 @@ public class CuentaActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
-    }
-
-    public void onClickDeteccionHistorial() {
-        Intent intent = new Intent(this, Deteccion_golpes.class);
-        startActivity(intent);
     }
 }

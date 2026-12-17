@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.FieldPath;
 import com.example.aegis.ServicioNotificacionAegis;
 
 public class MainActivity extends AppCompatActivity {
@@ -315,6 +316,10 @@ public class MainActivity extends AppCompatActivity {
         db.collection("Usuarios")
                 .document(usuario.getUid())
                 .collection("Maletas")
+                .whereNotEqualTo(
+                        FieldPath.documentId(),
+                        GestionUsuarioFirestore.DOCUMENTO_INICIAL
+                )
                 .get()
                 .addOnSuccessListener(resultado -> {
 

@@ -198,4 +198,14 @@
         <item name="android:textColor">@color/aegis_rojo_alerta</item>
     </style>
 
+    <!-- Boton de contorno rojo para cerrar sesion -->
+    <style name="AegisBotonContornoRojo"
+        parent="AegisBotonContorno">
+
+        <item name="strokeColor">@color/aegis_rojo_alerta</item>
+        <item name="android:textColor">@color/aegis_rojo_alerta</item>
+        <item name="iconTint">@color/aegis_rojo_alerta</item>
+
+    </style>
+
 </resources>

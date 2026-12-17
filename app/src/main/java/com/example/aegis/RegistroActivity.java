@@ -13,10 +13,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.UserProfileChangeRequest;
-import com.google.firebase.firestore.FirebaseFirestore;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class RegistroActivity extends AppCompatActivity {
 
@@ -25,9 +21,7 @@ public class RegistroActivity extends AppCompatActivity {
     private EditText etCorreo, etContrasena, etRepetir;
     private Button btnCrearCuenta;
     private TextView tvIrLogin;
-
     private FirebaseAuth auth;
-    private FirebaseFirestore db;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,9 +35,8 @@ public class RegistroActivity extends AppCompatActivity {
         btnCrearCuenta = findViewById(R.id.btnCrearCuenta);
         tvIrLogin = findViewById(R.id.tvIrLogin);
 
-        // Inicializamos Firebase Authentication y Firestore
+        // Inicializamos Firebase Authentication
         auth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
 
         // Boton para crear una nueva cuenta
         btnCrearCuenta.setOnClickListener(v -> crearCuenta());
@@ -82,7 +75,8 @@ public class RegistroActivity extends AppCompatActivity {
 
         // Firebase requiere al menos 6 caracteres
         if (contrasena.length() < 6) {
-            etContrasena.setError("La contraseña debe tener al menos 6 caracteres");
+            etContrasena.setError(
+                    "La contraseña debe tener al menos 6 caracteres");
             etContrasena.requestFocus();
             return;
         }
@@ -100,55 +94,87 @@ public class RegistroActivity extends AppCompatActivity {
         // Creamos el usuario en Firebase Authentication
         auth.createUserWithEmailAndPassword(correo, contrasena)
                 .addOnCompleteListener(this, task -> {
+
                     if (task.isSuccessful() && auth.getCurrentUser() != null) {
-                        FirebaseUser firebaseUser = auth.getCurrentUser();
-                        String uid = firebaseUser.getUid();
 
-                        // Extraer el nombre de usuario a partir del correo (ej. "test@test.com" -> "test")
-                        String nombre = correo.contains("@") ? correo.split("@")[0] : correo;
+                        FirebaseUser usuario = auth.getCurrentUser();
 
-                        // Actualizar el perfil del usuario en FirebaseAuth con su nombre
-                        UserProfileChangeRequest profileUpdates = new UserProfileChangeRequest.Builder()
-                                .setDisplayName(nombre)
-                                .build();
-                        firebaseUser.updateProfile(profileUpdates);
+                        // Obtenemos el nombre a partir del correo
+                        String nombre = correo.contains("@")
+                                ? correo.split("@")[0]
+                                : correo;
 
-                        // Crear documento del usuario en Firestore: Usuarios / {UUID}
-                        // Campos exactos según consola de Firebase: correo, nombre
-                        Map<String, Object> datosUsuario = new HashMap<>();
-                        datosUsuario.put("correo", correo);
-                        datosUsuario.put("nombre", nombre);
+                        // Actualizamos el nombre en Firebase Authentication
+                        UserProfileChangeRequest profileUpdates =
+                                new UserProfileChangeRequest.Builder()
+                                        .setDisplayName(nombre)
+                                        .build();
 
-                        db.collection("Usuarios")
-                                .document(uid)
-                                .set(datosUsuario)
-                                .addOnSuccessListener(aVoid -> {
-                                    // Inicializar la subcolección "Maletas" para que exista en la consola de Firebase
-                                    db.collection("Usuarios")
-                                            .document(uid)
-                                            .collection("Maletas")
-                                            .document("maletaPrueba")
-                                            .set(new HashMap<>())
-                                            .addOnCompleteListener(taskSub -> {
-                                                btnCrearCuenta.setEnabled(true);
-                                                Toast.makeText(RegistroActivity.this, "Cuenta creada correctamente", Toast.LENGTH_SHORT).show();
+                        usuario.updateProfile(profileUpdates)
+                                .addOnCompleteListener(perfil -> {
+
+                                    if (!perfil.isSuccessful()) {
+                                        Log.e(
+                                                TAG,
+                                                "Error al actualizar el nombre",
+                                                perfil.getException()
+                                        );
+                                    }
+
+                                    // Creamos el perfil y la subcoleccion Maletas
+                                    GestionUsuarioFirestore.asegurarPerfil(usuario)
+                                            .addOnCompleteListener(resultado -> {
+
+                                                // Cerramos la sesion despues de guardar
                                                 auth.signOut();
+
+                                                if (isFinishing() || isDestroyed()) {
+                                                    return;
+                                                }
+
+                                                btnCrearCuenta.setEnabled(true);
+
+                                                if (resultado.isSuccessful()
+                                                        && perfil.isSuccessful()) {
+
+                                                    Toast.makeText(
+                                                            this,
+                                                            "Cuenta creada correctamente",
+                                                            Toast.LENGTH_SHORT
+                                                    ).show();
+
+                                                } else {
+
+                                                    if (!resultado.isSuccessful()) {
+                                                        Log.e(
+                                                                "AEGIS_FIRESTORE",
+                                                                "Error al crear el perfil",
+                                                                resultado.getException()
+                                                        );
+                                                    }
+
+                                                    Toast.makeText(
+                                                            this,
+                                                            "Cuenta creada, pero no se ha podido guardar el perfil completamente.",
+                                                            Toast.LENGTH_LONG
+                                                    ).show();
+                                                }
+
+                                                // Regresamos a LoginActivity
                                                 finish();
                                             });
-                                })
-                                .addOnFailureListener(e -> {
-                                    btnCrearCuenta.setEnabled(true);
-                                    Log.e(TAG, "Error al guardar el usuario en Firestore", e);
-                                    Toast.makeText(RegistroActivity.this, "Error al registrar en la base de datos: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                                    auth.signOut();
-                                    finish();
                                 });
 
                     } else {
+
                         btnCrearCuenta.setEnabled(true);
-                        Toast.makeText(RegistroActivity.this,
-                                "No se pudo crear la cuenta. Comprueba los datos o si ya existe.",
-                                Toast.LENGTH_LONG).show();
+
+                        Toast.makeText(
+                                this,
+                                "No se pudo crear la cuenta. "
+                                        + "Comprueba los datos o si ya existe.",
+                                Toast.LENGTH_LONG
+                        ).show();
                     }
                 });
     }
